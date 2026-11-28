@@ -2,9 +2,8 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { getProducts } from '@/lib/db';
-import { ProductCard } from '@/components/ProductCard';
 import { PromoAdModal } from '@/components/PromoAdModal';
-import { ArrowRight, Flame, Sparkles, TrendingUp, Zap, Trophy, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Flame, Zap, Trophy, ShieldCheck } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -12,21 +11,15 @@ export const revalidate = 0;
 export default async function HomePage() {
   const products = await getProducts();
 
-  const tfProducts = products.filter((p) => p.ground_type === 'TF').slice(0, 6);
-  const fgProducts = products.filter((p) => p.ground_type === 'FG').slice(0, 6);
   const tfTotal = products.filter((p) => p.ground_type === 'TF').length;
   const fgTotal = products.filter((p) => p.ground_type === 'FG').length;
 
-  const newProducts = products.filter((p) => p.is_new).slice(0, 6);
-  const bestsellers = products.filter((p) => p.is_bestseller).slice(0, 6);
-  const featuredProducts = products.filter((p) => p.is_featured).slice(0, 6);
-
   return (
-    <div className="space-y-16 pb-20 bg-white">
+    <div className="space-y-12 sm:space-y-16 pb-20 bg-white">
       {/* 0. PROMO ADVERTISEMENT MODAL (Tấm quảng cáo xuất hiện khi mở trang đầu) */}
       <PromoAdModal />
 
-      {/* 2. HERO BANNER - POSTER GIỚI THIỆU CHÍNH: KHÔNG NGỪNG BỎ CUỘC */}
+      {/* 1. HERO BANNER - POSTER GIỚI THIỆU CHÍNH: KHÔNG NGỪNG BỎ CUỘC */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF5F8] via-[#FFF9FB] to-white border-b border-gray-100 py-6 sm:py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* Main Hero Billboard Poster */}
@@ -89,7 +82,7 @@ export default async function HomePage() {
               </div>
               <div>
                 <p className="text-xs font-black text-gray-900 uppercase">Bộ Sưu Tập Mới</p>
-                <p className="text-[11px] text-gray-500">Hơn 70 mẫu cập nhật</p>
+                <p className="text-[11px] text-gray-500">{tfTotal + fgTotal} mẫu cập nhật 2026</p>
               </div>
             </div>
 
@@ -106,7 +99,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2-CATEGORY PROMINENT SELECTION: SÂN CỎ NHÂN TẠO (TF) VS SÂN CỎ TỰ NHIÊN (FG / MG) */}
+      {/* 2. 2-CATEGORY PROMINENT SELECTION: SÂN CỎ NHÂN TẠO (TF) VS SÂN CỎ TỰ NHIÊN (FG / MG) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Card 1: Sân cỏ nhân tạo TF */}
@@ -137,7 +130,7 @@ export default async function HomePage() {
               href="/products?ground=TF"
               className="w-full py-4 px-6 rounded-2xl bg-black hover:bg-pink-600 text-white font-black text-xs uppercase tracking-wider transition shadow-md flex items-center justify-center gap-2 group-hover:scale-[1.02]"
             >
-              <span>Vào Xem Giày Sân Cỏ Nhân Tạo (TF)</span>
+              <span>Vào Xem Giày Sân Cỏ Nhân Tạo (TF) ({tfTotal} mẫu)</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -170,7 +163,7 @@ export default async function HomePage() {
               href="/products?ground=FG"
               className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-900 to-black hover:from-emerald-700 hover:to-emerald-950 text-white font-black text-xs uppercase tracking-wider transition shadow-md flex items-center justify-center gap-2 group-hover:scale-[1.02]"
             >
-              <span>Vào Xem Giày Sân Cỏ Tự Nhiên (FG)</span>
+              <span>Vào Xem Giày Sân Cỏ Tự Nhiên (FG) ({fgTotal} mẫu)</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -191,202 +184,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* SHOWCASE 1: SÂN CỎ NHÂN TẠO (TF) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between mb-6 pb-3 border-b border-gray-100">
-          <div>
-            <div className="flex items-center gap-1.5 text-pink-600 text-xs font-bold uppercase tracking-wider mb-1">
-              <span>🏟️ ĐINH DĂM CAO SU SÂN 5-7 NGƯỜI</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black text-gray-950 uppercase tracking-tight">
-              Giày Đá Bóng Sân Cỏ Nhân Tạo (TF) Nổi Bật
-            </h2>
-          </div>
-          <Link
-            href="/products?ground=TF"
-            className="flex items-center gap-1 text-xs font-bold text-pink-600 hover:text-pink-700 transition"
-          >
-            <span>Xem tất cả {tfTotal} mẫu TF</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
-          {tfProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </section>
-
-      {/* SHOWCASE 2: SÂN CỎ TỰ NHIÊN (FG / MG) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between mb-6 pb-3 border-b border-emerald-100">
-          <div>
-            <div className="flex items-center gap-1.5 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-1">
-              <span>🌱 ĐINH CAO FG/MG THI ĐẤU CHUYÊN NGHIỆP</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black text-gray-950 uppercase tracking-tight">
-              Giày Đá Bóng Sân Cỏ Tự Nhiên (FG / MG) Mới Nhất
-            </h2>
-          </div>
-          <Link
-            href="/products?ground=FG"
-            className="flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 transition"
-          >
-            <span>Xem tất cả {fgTotal} mẫu FG</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
-          {fgProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </section>
-
-      {/* 2. CATEGORY SPOTLIGHT (Mercurial, Phantom, Tiempo, TF, FG) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <span className="text-xs font-bold text-pink-600 uppercase tracking-widest">
-            DANH MỤC SẢN PHẨM
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-gray-950 uppercase tracking-tight mt-1">
-            Chọn Dòng Giày Thi Đấu Của Bạn
-          </h2>
-          <p className="text-xs sm:text-sm text-gray-500 mt-1">
-            Đầy đủ các dòng giày cao cấp cho sân cỏ nhân tạo (TF) và sân cỏ tự nhiên (FG).
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {/* Silo 1: Mercurial Vapor */}
-          <Link
-            href="/products?category=mercurial"
-            className="group relative h-48 rounded-2xl overflow-hidden border border-gray-100 bg-gradient-to-b from-[#FFF5F8] to-[#FCE7F3]/80 p-4 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-pink-200 transition"
-          >
-            <div className="relative w-full h-28">
-              <Image
-                src="/images/products/boot_clean_1_4.jpg"
-                alt="Nike Mercurial Vapor"
-                fill
-                className="object-contain group-hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div>
-              <span className="text-[10px] font-bold text-pink-600 uppercase tracking-wider block">Bứt Tốc</span>
-              <h3 className="text-xs sm:text-sm font-black text-gray-950 uppercase">Mercurial Vapor</h3>
-            </div>
-          </Link>
-
-          {/* Silo 2: Phantom */}
-          <Link
-            href="/products?category=phantom"
-            className="group relative h-48 rounded-2xl overflow-hidden border border-gray-100 bg-gradient-to-b from-[#FFF5F8] to-[#FCE7F3]/80 p-4 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-pink-200 transition"
-          >
-            <div className="relative w-full h-28">
-              <Image
-                src="/images/products/boot_clean_1_5.jpg"
-                alt="Nike Phantom"
-                fill
-                className="object-contain group-hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div>
-              <span className="text-[10px] font-bold text-pink-600 uppercase tracking-wider block">Kiểm Soát</span>
-              <h3 className="text-xs sm:text-sm font-black text-gray-950 uppercase">Nike Phantom</h3>
-            </div>
-          </Link>
-
-          {/* Silo 3: Tiempo */}
-          <Link
-            href="/products?category=tiempo"
-            className="group relative h-48 rounded-2xl overflow-hidden border border-gray-100 bg-gradient-to-b from-[#FFF5F8] to-[#FCE7F3]/80 p-4 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-pink-200 transition"
-          >
-            <div className="relative w-full h-28">
-              <Image
-                src="/images/products/boot_clean_1_3.jpg"
-                alt="Nike Tiempo"
-                fill
-                className="object-contain group-hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div>
-              <span className="text-[10px] font-bold text-pink-600 uppercase tracking-wider block">Êm Ái</span>
-              <h3 className="text-xs sm:text-sm font-black text-gray-950 uppercase">Nike Tiempo</h3>
-            </div>
-          </Link>
-
-          {/* Silo 4: Sân Cỏ Nhân Tạo (TF) */}
-          <Link
-            href="/products?category=tf"
-            className="group relative h-48 rounded-2xl overflow-hidden border border-gray-100 bg-gradient-to-b from-[#FFF5F8] to-[#FCE7F3]/80 p-4 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-pink-200 transition"
-          >
-            <div className="relative w-full h-28">
-              <Image
-                src="/images/products/boot_clean_1_2.jpg"
-                alt="Cỏ nhân tạo TF"
-                fill
-                className="object-contain group-hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div>
-              <span className="text-[10px] font-bold text-pink-600 uppercase tracking-wider block">Đinh Dăm</span>
-              <h3 className="text-xs sm:text-sm font-black text-gray-950 uppercase">Sân Nhân Tạo (TF)</h3>
-            </div>
-          </Link>
-
-          {/* Silo 5: Sân Cỏ Tự Nhiên (FG) */}
-          <Link
-            href="/products?category=fg"
-            className="group relative h-48 rounded-2xl overflow-hidden border border-gray-100 bg-gradient-to-b from-[#FFF5F8] to-[#FCE7F3]/80 p-4 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-pink-200 transition col-span-2 sm:col-span-1"
-          >
-            <div className="relative w-full h-28">
-              <Image
-                src="/images/products/boot_clean_3_1.jpg"
-                alt="Cỏ tự nhiên FG"
-                fill
-                className="object-contain group-hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div>
-              <span className="text-[10px] font-bold text-pink-600 uppercase tracking-wider block">Đinh Cao</span>
-              <h3 className="text-xs sm:text-sm font-black text-gray-950 uppercase">Sân Tự Nhiên (FG)</h3>
-            </div>
-          </Link>
-        </div>
-      </section>
-
-      {/* 3. SẢN PHẨM MỚI NHẤT (NEW ARRIVALS - 4 to 6 columns on desktop, 2 on mobile) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between mb-6 pb-3 border-b border-gray-100">
-          <div>
-            <div className="flex items-center gap-1.5 text-pink-600 text-xs font-bold uppercase tracking-wider mb-1">
-              <Sparkles className="w-4 h-4" />
-              <span>Vừa Cập Bến Showroom</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black text-gray-950 uppercase tracking-tight">
-              Sản Phẩm Mới Nhất
-            </h2>
-          </div>
-          <Link
-            href="/products?filter=new"
-            className="flex items-center gap-1 text-xs font-bold text-pink-600 hover:text-pink-700 transition"
-          >
-            <span>Xem tất cả</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {/* 2 cols on mobile, 3 on sm, 4 on md, 5 on lg, 6 on xl! */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
-          {newProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </section>
-
-      {/* 4. PROMO CALLOUT BANNER in Soft Pastel Pink */}
+      {/* 4. PROMO CALLOUT BANNER with 2 direct options */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-pink-50 via-rose-50 to-pink-100 border border-pink-200/80 p-6 sm:p-10 shadow-xs">
           <div className="relative z-10 max-w-2xl space-y-3">
@@ -399,72 +197,23 @@ export default async function HomePage() {
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-medium">
               Áp dụng cho tất cả đơn hàng giày bóng đá Nike Mercurial, Phantom và Tiempo. Đầy đủ size từ 38 đến 44, bảo hành 12 tháng chính hãng.
             </p>
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap gap-3">
               <Link
-                href="/products"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-black hover:bg-pink-600 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition shadow-xs"
+                href="/products?ground=TF"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-pink-600 hover:bg-black text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition shadow-xs"
               >
-                <span>Mua sắm ngay</span>
+                <span>Xem Giày Cỏ Nhân Tạo (TF)</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/products?ground=FG"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-700 hover:bg-black text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition shadow-xs"
+              >
+                <span>Xem Giày Cỏ Tự Nhiên (FG)</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* 5. SẢN PHẨM BÁN CHẠY (BEST SELLERS - 4 to 6 cols desktop, 2 mobile) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between mb-6 pb-3 border-b border-gray-100">
-          <div>
-            <div className="flex items-center gap-1.5 text-pink-600 text-xs font-bold uppercase tracking-wider mb-1">
-              <TrendingUp className="w-4 h-4" />
-              <span>Được Các Cầu Thủ Săn Đón Nhất</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black text-gray-950 uppercase tracking-tight">
-              Sản Phẩm Bán Chạy
-            </h2>
-          </div>
-          <Link
-            href="/products?filter=bestseller"
-            className="flex items-center gap-1 text-xs font-bold text-pink-600 hover:text-pink-700 transition"
-          >
-            <span>Xem tất cả</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
-          {bestsellers.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </section>
-
-      {/* 6. SẢN PHẨM NỔI BẬT (FEATURED PRODUCTS - 4 to 6 cols desktop, 2 mobile) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between mb-6 pb-3 border-b border-gray-100">
-          <div>
-            <div className="flex items-center gap-1.5 text-pink-600 text-xs font-bold uppercase tracking-wider mb-1">
-              <Zap className="w-4 h-4" />
-              <span>Phiên Bản Đỉnh Cao</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black text-gray-950 uppercase tracking-tight">
-              Sản Phẩm Nổi Bật
-            </h2>
-          </div>
-          <Link
-            href="/products?filter=featured"
-            className="flex items-center gap-1 text-xs font-bold text-pink-600 hover:text-pink-700 transition"
-          >
-            <span>Xem tất cả</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
-          {featuredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
         </div>
       </section>
     </div>
