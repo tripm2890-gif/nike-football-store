@@ -16,8 +16,7 @@ import {
   Shield,
   Package,
   ChevronDown,
-  Sparkles,
-  Download
+  Sparkles
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
@@ -50,20 +49,6 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-xs">
-      {/* Top Banner Notice in Soft Pastel Pink */}
-      <div className="bg-gradient-to-r from-pink-50 via-rose-50 to-pink-50 border-b border-pink-100/70 text-pink-700 text-[11px] font-semibold tracking-wider uppercase py-1.5 px-4 flex items-center justify-center gap-3 text-center">
-        <span>⚡ NIKE FOOTBALL STORE - BỘ SƯU TẬP GIÀY ĐÁ BÓNG CHÍNH HÃNG 2026 ⚡</span>
-        <a
-          href="/NIKE_FOOTBALL_STORE.zip"
-          download="NIKE_FOOTBALL_STORE.zip"
-          className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-pink-600 hover:bg-black text-white text-[10px] font-bold transition normal-case tracking-normal shadow-2xs"
-          title="Tải trọn bộ mã nguồn website về máy"
-        >
-          <Download className="w-3 h-3" />
-          <span>Tải file ZIP về máy</span>
-        </a>
-      </div>
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20 gap-4">
           {/* Logo & Store Name */}
@@ -123,17 +108,6 @@ export const Navbar: React.FC = () => {
 
           {/* Action Icons */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Direct Download ZIP Button */}
-            <a
-              href="/NIKE_FOOTBALL_STORE.zip"
-              download="NIKE_FOOTBALL_STORE.zip"
-              className="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-xs font-bold transition shadow-2xs"
-              title="Tải toàn bộ mã nguồn website (.ZIP)"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Tải file ZIP</span>
-            </a>
-
             {/* Cart Button */}
             <button
               onClick={() => setIsCartOpen(true)}
