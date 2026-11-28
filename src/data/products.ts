@@ -3,6 +3,35 @@ import { Product } from '@/types';
 export const STANDARD_SIZES = [38, 38.5, 39, 40, 40.5, 41, 42, 42.5, 43, 44];
 
 export const INITIAL_PRODUCTS: Product[] = [
+  // --- SIÊU PHẨM HOÀNG KIM CR7 "GOAT" EDITION (BANNER QUẢNG CÁO ĐẶC BIỆT) ---
+  {
+    id: 'boot-cr7-goat',
+    code: 'CR7-GOAT-GOLD',
+    name: 'Giày Bóng Đá Nike Mercurial Vapor CR7 "GOAT" - Vàng Hoàng Kim',
+    slug: 'nike-mercurial-cr7-goat-gold-edition',
+    category: 'mercurial',
+    ground_type: 'FG',
+    price: 4850000,
+    original_price: 6500000,
+    discount: 25,
+    description: 'Siêu phẩm giới hạn mạ vàng hoàng kim vinh danh huyền thoại vĩ đại nhất Cristiano Ronaldo (CR7 GOAT Edition). Tích hợp đệm Air Zoom chuyên biệt hỗ trợ bứt tốc vượt trội và bề mặt Flyknit mạ bóng ánh kim sang trọng.',
+    features: [
+      'Phiên bản vinh danh Cristiano Ronaldo CR7 "GOAT" mạ vàng kim loại hoàng gia',
+      'Đệm khí 3/4 Air Zoom ở lòng bàn chân đem lại lực đẩy bứt tốc tối đa',
+      'Cấu trúc đinh chuyên nghiệp bám sân tuyệt đối, hỗ trợ xoay trở tốc độ cao',
+      'Tặng kèm hộp mạ vàng đặc biệt và túi rút thể thao Nike chính hãng'
+    ],
+    images: ['/images/banners/cr7_golden_goat_ad.jpg', '/images/products/cr7_golden_goat.jpg'],
+    sizes: STANDARD_SIZES,
+    out_of_stock_sizes: [38, 44],
+    stock: 15,
+    is_featured: true,
+    is_new: true,
+    is_bestseller: true,
+    rating: 5.0,
+    reviews_count: 52,
+    colorway: 'Metallic Gold / White / Black'
+  },
   // --- BỘ SƯU TẬP ẢNH 1: DÒNG PRO & ACADEMY CHÍNH HÃNG 2026 ---
   {
     id: 'boot-01',

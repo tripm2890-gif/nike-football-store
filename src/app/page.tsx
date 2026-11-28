@@ -3,7 +3,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { getProducts } from '@/lib/db';
 import { ProductCard } from '@/components/ProductCard';
-import { ArrowRight, Flame, Sparkles, TrendingUp, Zap } from 'lucide-react';
+import { PromoAdModal } from '@/components/PromoAdModal';
+import { ArrowRight, Flame, Sparkles, TrendingUp, Zap, Trophy, ShieldCheck } from 'lucide-react';
 
 export default async function HomePage() {
   const products = await getProducts();
@@ -14,88 +15,107 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-16 pb-20 bg-white">
-      {/* 1. HERO BANNER (White Theme & Soft Pastel Pink Highlights) */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF5F8] via-[#FFF8FA] to-white border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      {/* 0. PROMO ADVERTISEMENT MODAL (Tấm quảng cáo xuất hiện khi mở trang đầu) */}
+      <PromoAdModal />
+
+      {/* 1. TOP ANNOUNCEMENT BAR */}
+      <div className="bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 py-2.5 px-4 text-center text-black font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border-b border-amber-300">
+        <Sparkles className="w-4 h-4 fill-black text-black shrink-0" />
+        <span>
+          SIÊU PHẨM QUẢNG CÁO: RA MẮT NIKE MERCURIAL CR7 &ldquo;GOAT&rdquo; VÀNG HOÀNG KIM • TẶNG VỚ NIKE &amp; FREESHIP TOÀN QUỐC
+        </span>
+        <Sparkles className="w-4 h-4 fill-black text-black shrink-0 hidden sm:inline" />
+      </div>
+
+      {/* 2. HERO BANNER - TẤM QUẢNG CÁO SIÊU PHẨM CR7 HOÀNG KIM */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF5F8] via-[#FFF9FB] to-white border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Content */}
-            <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-pink-100/80 border border-pink-200 text-pink-700 text-xs font-bold uppercase tracking-wider">
-                <Flame className="w-4 h-4 text-pink-600 fill-pink-600" />
-                <span>BỘ SƯU TẬP GIÀY NIKE CHÍNH HÃNG 2026</span>
+            <div className="lg:col-span-6 space-y-5 text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-100 to-pink-100 border border-amber-300 text-amber-900 text-xs font-black uppercase tracking-wider shadow-2xs">
+                <Trophy className="w-4 h-4 text-amber-600 fill-amber-500" />
+                <span>SIÊU PHẨM HOÀNG KIM • CR7 &ldquo;GOAT&rdquo; EDITION</span>
               </div>
 
               <h1 className="text-3xl sm:text-5xl xl:text-6xl font-black text-gray-950 tracking-tight uppercase leading-tight font-sans">
-                TỐC ĐỘ <span className="text-pink-600">ĐỘT PHÁ.</span>
+                CHIẾN HÀM <span className="text-amber-500 underline decoration-amber-400">HOÀNG KIM.</span>
                 <br />
-                ĐỈNH CAO <span className="underline decoration-pink-500 decoration-4">KIỂM SOÁT.</span>
+                BỨT TỐC <span className="text-pink-600">HUYỀN THOẠI.</span>
               </h1>
 
-              <p className="text-gray-600 text-sm sm:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium">
-                Khám phá các dòng giày bóng đá Nike mới nhất với đệm 3/4 Air Zoom và da dệt Gripknit độc quyền. Lựa chọn hàng đầu của Kylian Mbappé, Erling Haaland &amp; Cristiano Ronaldo.
+              <p className="text-gray-600 text-xs sm:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium">
+                Vinh danh huyền thoại vĩ đại nhất <strong>Cristiano Ronaldo (CR7 GOAT)</strong> cùng cúp vàng thế giới. Mạ vàng kim loại phản quang lấp lánh, đệm khí 3/4 Air Zoom chuyên dụng tăng tốc cực đại trên mọi mặt sân thi đấu.
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
                 <Link
-                  href="/products"
-                  className="w-full sm:w-auto px-7 py-3.5 bg-black hover:bg-pink-600 text-white font-extrabold uppercase tracking-wider text-xs rounded-xl transition duration-300 shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                  href="/products/nike-mercurial-cr7-goat-gold-edition"
+                  className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-amber-500 via-amber-600 to-rose-600 hover:opacity-95 text-white font-black uppercase tracking-wider text-xs rounded-2xl transition duration-300 shadow-md flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Khám phá ngay</span>
+                  <Flame className="w-4 h-4 fill-white" />
+                  <span>Xem Chi Tiết Siêu Phẩm CR7</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
                 <Link
-                  href="/products?category=tf"
-                  className="w-full sm:w-auto px-7 py-3.5 bg-white hover:bg-pink-50 text-gray-800 hover:text-pink-600 border border-gray-300 hover:border-pink-300 font-bold uppercase tracking-wider text-xs rounded-xl transition duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+                  href="/products"
+                  className="w-full sm:w-auto px-7 py-4 bg-white hover:bg-pink-50 text-gray-800 hover:text-pink-600 border border-gray-300 hover:border-pink-300 font-bold uppercase tracking-wider text-xs rounded-2xl transition duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
                 >
-                  <span>Giày Sân Cỏ Nhân Tạo TF</span>
+                  <span>Khám Phá Toàn Bộ Giày Nike</span>
                 </Link>
               </div>
 
               {/* Stats badges */}
-              <div className="grid grid-cols-3 gap-4 pt-6 border-t border-gray-100 max-w-lg mx-auto lg:mx-0">
+              <div className="grid grid-cols-3 gap-3 pt-6 border-t border-gray-100 max-w-lg mx-auto lg:mx-0">
                 <div>
-                  <p className="text-xl sm:text-2xl font-black text-gray-900">100%</p>
-                  <p className="text-xs text-gray-500 mt-0.5">Chính hãng Nike</p>
+                  <p className="text-lg sm:text-2xl font-black text-gray-900">100%</p>
+                  <p className="text-[11px] text-gray-500 mt-0.5">Chính hãng Nike</p>
                 </div>
                 <div>
-                  <p className="text-xl sm:text-2xl font-black text-pink-600">7 Ngày</p>
-                  <p className="text-xs text-gray-500 mt-0.5">Đổi size tận nhà</p>
+                  <p className="text-lg sm:text-2xl font-black text-amber-500">Gold Edition</p>
+                  <p className="text-[11px] text-gray-500 mt-0.5">Mạ vàng độc quyền</p>
                 </div>
                 <div>
-                  <p className="text-xl sm:text-2xl font-black text-gray-900">0đ</p>
-                  <p className="text-xs text-gray-500 mt-0.5">Freeship toàn quốc</p>
+                  <p className="text-lg sm:text-2xl font-black text-pink-600">Freeship</p>
+                  <p className="text-[11px] text-gray-500 mt-0.5">Tặng vớ chính hãng</p>
                 </div>
               </div>
             </div>
 
-            {/* Right Hero Image Card */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative aspect-[4/3] max-w-md mx-auto rounded-3xl overflow-hidden border border-pink-100 shadow-xl bg-gradient-to-b from-[#FFF0F5] to-[#FCE7F3] p-4 flex items-center justify-center group">
-                <Image
-                  src="/images/products/boot_clean_1_1.jpg"
-                  alt="Nike Phantom 6 Pro TF Đỏ Đen"
-                  fill
-                  priority
-                  className="object-contain p-4 group-hover:scale-105 transition-transform duration-500 drop-shadow-md"
-                />
+            {/* Right Hero Image Card: The User's Advertisement Poster */}
+            <div className="lg:col-span-6 relative">
+              <div className="relative rounded-3xl overflow-hidden border-2 border-amber-300 shadow-2xl bg-gradient-to-b from-amber-50 via-white to-pink-50 p-2 sm:p-3 group hover:border-amber-400 transition duration-500">
+                <div className="relative aspect-[3/4] sm:aspect-[4/3] lg:aspect-[4/5] w-full rounded-2xl overflow-hidden bg-black/5">
+                  <Image
+                    src="/images/banners/cr7_golden_goat_ad.jpg"
+                    alt="Tấm quảng cáo Nike Mercurial CR7 GOAT Vàng Hoàng Kim"
+                    fill
+                    priority
+                    className="object-contain sm:object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
 
-                <div className="absolute bottom-4 left-4 right-4 p-3.5 rounded-2xl bg-white/95 backdrop-blur-md border border-gray-100 shadow-md flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] font-bold text-pink-600 uppercase tracking-wider">
-                      Flagship 2026
-                    </span>
-                    <h3 className="text-xs font-extrabold text-gray-900">
-                      Nike Phantom 6 Pro TF
-                    </h3>
-                    <p className="text-[11px] text-gray-500">Mã: HJ4123-600 | Đệm React &amp; Vân Sần</p>
+                  {/* Floating Overlay Badge on the Poster */}
+                  <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-end justify-between gap-3 text-white">
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500 text-black font-black text-[10px] uppercase tracking-wider mb-1.5 shadow-sm">
+                        ★ TẤM QUẢNG CÁO ĐẶC BIỆT
+                      </span>
+                      <h3 className="text-base sm:text-xl font-black tracking-tight text-white drop-shadow">
+                        NIKE MERCURIAL CR7 &ldquo;GOAT&rdquo; GOLD
+                      </h3>
+                      <p className="text-[11px] text-amber-200 line-clamp-1">
+                        Cristiano Ronaldo • Vàng Kim Loại Hoàng Gia • Cúp Vàng Thế Giới
+                      </p>
+                    </div>
+
+                    <Link
+                      href="/products/nike-mercurial-cr7-goat-gold-edition"
+                      className="px-4 py-2 bg-gradient-to-r from-amber-500 to-rose-600 text-white font-bold text-xs rounded-xl uppercase tracking-wider shrink-0 hover:opacity-95 transition shadow-sm"
+                    >
+                      Đặt Mua
+                    </Link>
                   </div>
-                  <Link
-                    href="/products/nike-phantom-6-pro-tf-hj4123-600"
-                    className="px-3.5 py-1.5 bg-black hover:bg-pink-600 text-white text-[11px] font-bold rounded-lg transition"
-                  >
-                    Xem ngay
-                  </Link>
                 </div>
               </div>
             </div>
