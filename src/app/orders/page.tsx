@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { getOrders, getUserOrders, saveReview, getAllReviews } from '@/lib/db';
+import { getOrders, getUserOrders, saveReview, getAllReviews, cancelOrder } from '@/lib/db';
 import { Order, OrderStatus, Review } from '@/types';
 import { formatPrice, formatDate } from '@/lib/utils';
 import {
@@ -63,6 +63,70 @@ function OrdersContent() {
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const [reviewSuccess, setReviewSuccess] = useState<string | null>(null);
   const [existingReviews, setExistingReviews] = useState<Review[]>([]);
+
+  // Cancellation Modal State
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
+  const [cancelReason, setCancelReason] = useState<string>('Đổi ý, không muốn mua nữa');
+  const [cancelNote, setCancelNote] = useState<string>('');
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [cancelSuccessMsg, setCancelSuccessMsg] = useState<string | null>(null);
+
+  const CANCEL_REASONS = [
+    'Đổi ý, không muốn mua nữa',
+    'Muốn thay đổi kích cỡ (size) hoặc màu sắc',
+    'Muốn đổi sang mẫu giày Nike khác',
+    'Tìm thấy giá tốt hơn ở nơi khác',
+    'Điền sai thông tin người nhận hoặc địa chỉ giao hàng',
+    'Thời gian nhận hàng không kịp lịch thi đấu',
+    'Lý do khác (ghi rõ bên dưới)',
+  ];
+
+  const isCancellable = (order?: Order | null) => {
+    if (!order) return false;
+    return ['placed', 'confirmed', 'preparing'].includes(order.status);
+  };
+
+  const handleOpenCancelModal = (order: Order) => {
+    setOrderToCancel(order);
+    setCancelReason('Đổi ý, không muốn mua nữa');
+    setCancelNote('');
+    setCancelError(null);
+    setCancelSuccessMsg(null);
+    setCancelModalOpen(true);
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!orderToCancel) return;
+    setIsCancelling(true);
+    setCancelError(null);
+    try {
+      const fullReason = cancelNote.trim()
+        ? `${cancelReason} - Ghi chú: ${cancelNote.trim()}`
+        : cancelReason;
+
+      const updated = await cancelOrder(orderToCancel.id, fullReason);
+      if (updated) {
+        setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+        if (selectedOrder?.id === updated.id) {
+          setSelectedOrder(updated);
+        }
+        setCancelSuccessMsg('Hủy đơn hàng thành công!');
+        setTimeout(() => {
+          setCancelModalOpen(false);
+          setOrderToCancel(null);
+          setCancelSuccessMsg(null);
+        }, 1200);
+      } else {
+        setCancelError('Không tìm thấy đơn hàng hoặc đơn hàng đã thay đổi.');
+      }
+    } catch (err: any) {
+      setCancelError(err?.message || 'Có lỗi xảy ra khi hủy đơn hàng.');
+    } finally {
+      setIsCancelling(false);
+    }
+  };
 
   const loadData = async () => {
     setLoading(true);
@@ -417,8 +481,39 @@ function OrdersContent() {
                       Ngày đặt hàng: {formatDate(selectedOrder.created_at)}
                     </p>
                   </div>
-                  <div>{getStatusBadge(selectedOrder)}</div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {getStatusBadge(selectedOrder)}
+                    {isCancellable(selectedOrder) && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenCancelModal(selectedOrder)}
+                        className="px-3.5 py-1.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                      >
+                        <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                        <span>Hủy đơn</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
+
+                {/* Cancelled Alert Banner if status === 'cancelled' */}
+                {selectedOrder.status === 'cancelled' && (
+                  <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 space-y-1.5">
+                    <div className="flex items-center gap-2 font-black text-xs uppercase text-rose-700">
+                      <XCircle className="w-4 h-4 text-rose-600" />
+                      <span>ĐƠN HÀNG ĐÃ ĐƯỢC HỦY</span>
+                    </div>
+                    <p className="text-xs text-rose-700 leading-relaxed">
+                      {selectedOrder.status_history.find((h) => h.status === 'cancelled')?.description ||
+                        'Đơn hàng này đã được hủy thành công theo yêu cầu của quý khách.'}
+                    </p>
+                    {selectedOrder.payment_method === 'BANKING' && (
+                      <p className="text-[11px] text-rose-600 pt-1 border-t border-rose-200">
+                        * Đối với đơn hàng chuyển khoản VietQR, tiền sẽ được hoàn trả về tài khoản gốc của bạn trong vòng 24 giờ. Cửa hàng sẽ chủ động liên hệ hỗ trợ.
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {/* 7-STEP PROGRESS TRACKER BAR */}
                 <div className="p-4 sm:p-6 bg-gradient-to-b from-pink-50/30 via-white to-pink-50/20 rounded-2xl border border-pink-100 space-y-4">
@@ -622,12 +717,27 @@ function OrdersContent() {
                   </div>
                 </div>
 
-                {/* Total Summary */}
-                <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 flex items-center justify-between">
-                  <span className="text-xs font-black text-gray-900 uppercase">Tổng Thanh Toán Đơn Hàng:</span>
-                  <span className="text-lg font-black text-pink-600 font-sans">
-                    {formatPrice(selectedOrder.total_amount)}
-                  </span>
+                {/* Total Summary & Cancellation Actions */}
+                <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <span className="text-xs font-black text-gray-900 uppercase block">Tổng Thanh Toán Đơn Hàng:</span>
+                    <span className="text-[11px] text-gray-500">Bao gồm đinh giày chuẩn hãng, hộp 2 lớp & miễn phí ship</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-lg font-black text-pink-600 font-sans">
+                      {formatPrice(selectedOrder.total_amount)}
+                    </span>
+                    {isCancellable(selectedOrder) && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenCancelModal(selectedOrder)}
+                        className="px-4 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 font-bold text-xs transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                      >
+                        <XCircle className="w-3.5 h-3.5" />
+                        <span>Hủy đơn</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             ) : (
@@ -760,6 +870,141 @@ function OrdersContent() {
                   {isSubmittingReview ? 'Đang gửi đánh giá...' : 'Hoàn Tất Đánh Giá'}
                 </button>
               </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* CANCEL ORDER MODAL POPUP */}
+      {cancelModalOpen && orderToCancel && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-200 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button
+              onClick={() => {
+                if (!isCancelling) {
+                  setCancelModalOpen(false);
+                  setOrderToCancel(null);
+                }
+              }}
+              disabled={isCancelling}
+              className="absolute top-5 right-5 p-2 rounded-full text-gray-400 hover:text-black hover:bg-gray-100 transition cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div>
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-rose-600">
+                XÁC NHẬN HỦY ĐƠN HÀNG
+              </span>
+              <h3 className="text-lg font-black text-gray-900 mt-0.5">
+                Đơn hàng #{orderToCancel.code}
+              </h3>
+              <p className="text-xs text-gray-500">
+                Tổng thanh toán: <strong className="text-pink-600 font-mono">{formatPrice(orderToCancel.total_amount)}</strong> • {orderToCancel.items.length} sản phẩm
+              </p>
+            </div>
+
+            {cancelSuccessMsg ? (
+              <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-700 text-xs text-center space-y-2">
+                <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+                <p className="font-bold text-sm">{cancelSuccessMsg}</p>
+                <p className="text-[11px] text-emerald-600">Đơn hàng đã được chuyển sang trạng thái ĐÃ HỦY.</p>
+              </div>
+            ) : (
+              <div className="space-y-4 text-xs">
+                {/* Warning Reassurance */}
+                <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 space-y-1">
+                  <div className="flex items-center gap-1.5 font-bold">
+                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>Lưu ý khi hủy đơn hàng:</span>
+                  </div>
+                  <p className="text-[11px] text-amber-800 leading-relaxed">
+                    Sau khi bấm xác nhận, đơn hàng sẽ dừng xử lý ngay lập tức. Nếu bạn đã chuyển khoản trước, bộ phận CSKH sẽ chủ động liên hệ hoàn trả 100% tiền trong vòng 24 giờ.
+                  </p>
+                </div>
+
+                {/* Reasons List */}
+                <div className="space-y-2">
+                  <label className="block font-bold text-gray-700 text-xs">
+                    Vui lòng chọn lý do hủy đơn:
+                  </label>
+                  <div className="space-y-1.5">
+                    {CANCEL_REASONS.map((reason) => (
+                      <label
+                        key={reason}
+                        onClick={() => setCancelReason(reason)}
+                        className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs cursor-pointer transition ${
+                          cancelReason === reason
+                            ? 'bg-rose-50/60 border-rose-300 text-rose-950 font-bold'
+                            : 'bg-gray-50/70 border-gray-200 text-gray-700 hover:bg-gray-100'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="cancelReason"
+                          checked={cancelReason === reason}
+                          onChange={() => setCancelReason(reason)}
+                          className="accent-rose-600 cursor-pointer"
+                        />
+                        <span>{reason}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Additional notes */}
+                <div>
+                  <label className="block font-bold text-gray-700 mb-1 text-xs">
+                    Ghi chú chi tiết thêm (tùy chọn):
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="VD: Muốn đổi sang mẫu Vapor 16 Pro TF size 42..."
+                    value={cancelNote}
+                    onChange={(e) => setCancelNote(e.target.value)}
+                    className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-gray-900 focus:outline-none focus:border-rose-400 text-xs"
+                  />
+                </div>
+
+                {cancelError && (
+                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs">
+                    {cancelError}
+                  </div>
+                )}
+
+                {/* Action Buttons */}
+                <div className="flex items-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCancelModalOpen(false);
+                      setOrderToCancel(null);
+                    }}
+                    disabled={isCancelling}
+                    className="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs uppercase tracking-wider transition cursor-pointer"
+                  >
+                    Giữ lại đơn hàng
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleConfirmCancel}
+                    disabled={isCancelling}
+                    className="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs uppercase tracking-wider transition shadow-sm disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    {isCancelling ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <span>Đang hủy...</span>
+                      </>
+                    ) : (
+                      <>
+                        <XCircle className="w-4 h-4" />
+                        <span>Xác nhận Hủy Đơn</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         </div>

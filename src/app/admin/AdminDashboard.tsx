@@ -625,6 +625,19 @@ export const AdminDashboard: React.FC = () => {
                     </div>
                   </div>
 
+                  {/* Cancelled Notice Banner */}
+                  {ord.status === 'cancelled' && (
+                    <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-xs space-y-1">
+                      <div className="flex items-center gap-1.5 font-bold text-rose-700">
+                        <XCircle className="w-4 h-4 text-rose-600" />
+                        <span>ĐƠN HÀNG ĐÃ BỊ HỦY</span>
+                      </div>
+                      <p className="text-rose-800 text-[11px] leading-relaxed">
+                        Lý do hủy: <strong>{ord.status_history.slice().reverse().find((h) => h.status === 'cancelled')?.description || 'Khách hàng đã hủy đơn hàng qua hệ thống'}</strong>
+                      </p>
+                    </div>
+                  )}
+
                   {/* Order Body */}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
                     {/* Customer & Payment Info (5 cols) */}

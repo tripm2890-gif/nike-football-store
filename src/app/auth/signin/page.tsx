@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { Lock, Mail, AlertCircle, ArrowRight, Shield, UserCheck } from 'lucide-react';
+import { Lock, Mail, AlertCircle, ArrowRight, Shield, UserCheck, ShoppingBag } from 'lucide-react';
 
-export default function SignInPage() {
+function SignInContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectUrl = searchParams.get('redirect') || '';
   const { signIn } = useAuth();
 
   const [email, setEmail] = useState('');
@@ -25,6 +27,8 @@ export default function SignInPage() {
     if (result.success) {
       if (email.toLowerCase().includes('admin')) {
         router.push('/admin');
+      } else if (redirectUrl) {
+        router.push(redirectUrl);
       } else {
         router.push('/');
       }
@@ -52,72 +56,78 @@ export default function SignInPage() {
             Đăng Nhập Tài Khoản
           </h1>
           <p className="text-xs text-gray-500">
-            Truy cập để quản lý đơn hàng và trải nghiệm mua sắm Nike
+            {redirectUrl === '/checkout'
+              ? 'Đăng nhập để tiếp tục thanh toán và đặt giày Nike'
+              : 'Truy cập để quản lý đơn hàng và trải nghiệm mua sắm Nike'}
           </p>
         </div>
 
+        {/* Redirect Notice */}
+        {redirectUrl === '/checkout' && (
+          <div className="p-3 bg-pink-50 border border-pink-200 rounded-2xl text-xs text-pink-800 flex items-center gap-2">
+            <ShoppingBag className="w-4 h-4 text-pink-600 shrink-0" />
+            <span>Giỏ hàng của bạn đã được lưu! Hãy đăng nhập để hoàn tất đơn hàng.</span>
+          </div>
+        )}
+
         {/* Error Alert Box */}
         {error && (
-          <div className="p-3.5 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-600 flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+          <div className="p-3.5 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-600 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wider">
-              Địa Chỉ Email
+            <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase">
+              Email
             </label>
             <div className="relative">
+              <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="email"
                 required
-                placeholder="tenban@gmail.com"
+                placeholder="email@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-9 pr-3 text-xs text-gray-900 focus:outline-none focus:border-pink-500"
+                className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-10 pr-4 text-xs text-gray-900 focus:outline-none focus:border-pink-500"
               />
-              <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
             </div>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold text-gray-700 uppercase tracking-wider">
+              <label className="text-xs font-bold text-gray-700 uppercase">
                 Mật Khẩu
               </label>
               <Link
                 href="/auth/forgot-password"
-                className="text-[11px] text-pink-600 hover:underline font-semibold"
+                className="text-[11px] text-pink-600 hover:text-pink-700 font-semibold"
               >
                 Quên mật khẩu?
               </Link>
             </div>
             <div className="relative">
+              <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
                 required
-                placeholder="Nhập mật khẩu..."
+                placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-9 pr-3 text-xs text-gray-900 focus:outline-none focus:border-pink-500"
+                className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-10 pr-4 text-xs text-gray-900 focus:outline-none focus:border-pink-500 font-mono"
               />
-              <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
             </div>
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-3.5 bg-black hover:bg-pink-600 disabled:opacity-50 text-white rounded-xl text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+            className="w-full py-3.5 bg-black hover:bg-pink-600 text-white rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer shadow-sm flex items-center justify-center gap-2 group disabled:opacity-50"
           >
             {isSubmitting ? (
-              <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Đang xác thực...</span>
-              </>
+              <span>Đang xác thực...</span>
             ) : (
               <>
                 <span>Đăng Nhập</span>
@@ -155,11 +165,22 @@ export default function SignInPage() {
         {/* Footer Link */}
         <div className="text-center pt-2 text-xs text-gray-500">
           Chưa có tài khoản?{' '}
-          <Link href="/auth/signup" className="text-pink-600 font-bold hover:underline">
+          <Link
+            href={redirectUrl ? `/auth/signup?redirect=${encodeURIComponent(redirectUrl)}` : '/auth/signup'}
+            className="text-pink-600 font-bold hover:underline"
+          >
             Đăng ký tài khoản mới
           </Link>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SignInPage() {
+  return (
+    <Suspense fallback={<div className="py-20 text-center text-xs text-gray-400">Đang tải trang đăng nhập...</div>}>
+      <SignInContent />
+    </Suspense>
   );
 }

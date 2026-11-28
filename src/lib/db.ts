@@ -310,6 +310,11 @@ export async function updateOrderStatus(orderId: string, status: OrderStatus): P
   return !!res;
 }
 
+export async function cancelOrder(orderId: string, reason?: string): Promise<Order | null> {
+  const cancelNote = reason ? `Khách hàng hủy đơn - Lý do: ${reason}` : 'Khách hàng yêu cầu hủy đơn hàng.';
+  return await updateOrderStatusDetailed(orderId, 'cancelled', cancelNote);
+}
+
 export async function updatePaymentStatus(
   orderId: string,
   paymentStatus: PaymentStatus,

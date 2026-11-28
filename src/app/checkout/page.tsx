@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -23,13 +23,16 @@ import {
   Check,
   Clock,
   ExternalLink,
-  ChevronRight
+  ChevronRight,
+  Lock,
+  LogIn,
+  UserPlus
 } from 'lucide-react';
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { cart, totalAmount, clearCart, updateQuantity, removeFromCart } = useCart();
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
 
   const [fullName, setFullName] = useState(user?.full_name || '');
   const [phone, setPhone] = useState(user?.phone || '');
@@ -37,6 +40,15 @@ export default function CheckoutPage() {
   const [address, setAddress] = useState(user?.address || '');
   const [note, setNote] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD');
+
+  // Auto-fill user information when authenticated
+  useEffect(() => {
+    if (user) {
+      if (user.full_name && !fullName) setFullName(user.full_name);
+      if (user.phone && !phone) setPhone(user.phone);
+      if (user.address && !address) setAddress(user.address);
+    }
+  }, [user]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -348,6 +360,70 @@ export default function CheckoutPage() {
     );
   }
 
+  // AUTH REQUIREMENT CHECK
+  if (isLoading) {
+    return (
+      <div className="max-w-md mx-auto px-4 py-24 text-center space-y-3 bg-white">
+        <div className="w-8 h-8 border-4 border-pink-500 border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-xs text-gray-500 font-medium">Đang kiểm tra phiên đăng nhập...</p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 sm:py-24 text-center bg-white animate-fade-in">
+        <div className="bg-white border border-gray-200 rounded-3xl p-8 sm:p-12 shadow-xl space-y-6">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 text-white flex items-center justify-center mx-auto shadow-md">
+            <Lock className="w-8 h-8" />
+          </div>
+
+          <div>
+            <span className="text-[11px] font-black text-pink-600 uppercase tracking-widest bg-pink-50 px-3 py-1 rounded-full border border-pink-200">
+              YÊU CẦU ĐĂNG NHẬP ĐỂ MUA HÀNG
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-black text-gray-950 uppercase mt-3 font-sans">
+              Vui Lòng Đăng Nhập Hoặc Đăng Ký
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed max-w-lg mx-auto">
+              Để bảo đảm quyền lợi bảo hành chính hãng, lưu thông tin địa chỉ và theo dõi tiến trình giao hàng 7 bước, bạn cần đăng nhập tài khoản trước khi hoàn tất đặt giày.
+            </p>
+          </div>
+
+          {/* Action Buttons: Sign In or Sign Up */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 max-w-md mx-auto">
+            <Link
+              href="/auth/signin?redirect=/checkout"
+              className="py-3.5 px-6 rounded-2xl bg-black hover:bg-pink-600 text-white font-black text-xs uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-sm"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>Đăng nhập ngay</span>
+            </Link>
+
+            <Link
+              href="/auth/signup?redirect=/checkout"
+              className="py-3.5 px-6 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-600 hover:opacity-95 text-white font-black text-xs uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-sm"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Tạo tài khoản mới</span>
+            </Link>
+          </div>
+
+          {/* Preserved Cart Notice */}
+          <div className="p-4 bg-pink-50/60 rounded-2xl border border-pink-100 text-left space-y-2 text-xs max-w-md mx-auto">
+            <div className="flex items-center justify-between font-bold text-gray-900">
+              <span>Giỏ hàng của bạn đang được lưu an toàn:</span>
+              <span className="text-pink-600 font-mono font-bold">{cart.length} món • {formatPrice(totalAmount)}</span>
+            </div>
+            <p className="text-gray-500 text-[11px]">
+              Đừng lo! Các mẫu giày bạn đã chọn trong giỏ hàng sẽ không bị mất khi bạn đăng nhập.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 bg-white">
       {/* Header */}
@@ -366,6 +442,21 @@ export default function CheckoutPage() {
           Vui lòng điền địa chỉ người nhận và chọn hình thức thanh toán phù hợp
         </p>
       </div>
+
+      {/* Logged in User Bar */}
+      {user && (
+        <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between text-xs text-emerald-800 mb-8">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>
+              Đang đặt hàng với tài khoản: <strong>{user.full_name}</strong> ({user.email})
+            </span>
+          </div>
+          <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
+            Đã Đăng Nhập
+          </span>
+        </div>
+      )}
 
       <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         {/* Left: Shipping & Payment Form */}
