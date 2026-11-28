@@ -23,15 +23,6 @@ export default async function HomePage() {
       {/* 0. PROMO ADVERTISEMENT MODAL (Tấm quảng cáo xuất hiện khi mở trang đầu) */}
       <PromoAdModal />
 
-      {/* 1. TOP ANNOUNCEMENT BAR */}
-      <div className="bg-gradient-to-r from-red-600 via-rose-600 to-red-600 py-2.5 px-4 text-center text-white font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border-b border-red-700">
-        <Sparkles className="w-4 h-4 fill-white text-white shrink-0" />
-        <span>
-          🔥 POSTER GIỚI THIỆU BỘ SƯU TẬP 2026: KHÔNG NGỪNG BỎ CUỘC • KHÁM PHÁ TOÀN BỘ GIÀY ĐÁ BÓNG NIKE SÂN CỎ NHÂN TẠO &amp; CỎ TỰ NHIÊN • FREESHIP TOÀN QUỐC
-        </span>
-        <Sparkles className="w-4 h-4 fill-white text-white shrink-0 hidden sm:inline" />
-      </div>
-
       {/* 2. HERO BANNER - POSTER GIỚI THIỆU CHÍNH: KHÔNG NGỪNG BỎ CUỘC */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF5F8] via-[#FFF9FB] to-white border-b border-gray-100 py-6 sm:py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
