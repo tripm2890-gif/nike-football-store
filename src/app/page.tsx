@@ -27,12 +27,12 @@ export default async function HomePage() {
       <div className="bg-gradient-to-r from-red-600 via-rose-600 to-red-600 py-2.5 px-4 text-center text-white font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border-b border-red-700">
         <Sparkles className="w-4 h-4 fill-white text-white shrink-0" />
         <span>
-          🔥 POSTER QUẢNG CÁO 2026: KHÔNG NGỪNG BỎ CUỘC • KHÁM PHÁ TOÀN BỘ GIÀY ĐÁ BÓNG NIKE SÂN CỎ NHÂN TẠO &amp; CỎ TỰ NHIÊN • FREESHIP TOÀN QUỐC
+          🔥 POSTER GIỚI THIỆU BỘ SƯU TẬP 2026: KHÔNG NGỪNG BỎ CUỘC • KHÁM PHÁ TOÀN BỘ GIÀY ĐÁ BÓNG NIKE SÂN CỎ NHÂN TẠO &amp; CỎ TỰ NHIÊN • FREESHIP TOÀN QUỐC
         </span>
         <Sparkles className="w-4 h-4 fill-white text-white shrink-0 hidden sm:inline" />
       </div>
 
-      {/* 2. HERO BANNER - POSTER QUẢNG CÁO CHÍNH: KHÔNG NGỪNG BỎ CUỘC */}
+      {/* 2. HERO BANNER - POSTER GIỚI THIỆU CHÍNH: KHÔNG NGỪNG BỎ CUỘC */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF5F8] via-[#FFF9FB] to-white border-b border-gray-100 py-6 sm:py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* Main Hero Billboard Poster */}
@@ -40,7 +40,7 @@ export default async function HomePage() {
             <div className="relative aspect-[16/9] w-full max-h-[640px]">
               <Image
                 src="/images/banners/hero_ad_poster.jpg"
-                alt="Poster quảng cáo Nike Football: Không Ngừng Bỏ Cuộc"
+                alt="Poster giới thiệu Nike Football: Không Ngừng Bỏ Cuộc"
                 fill
                 priority
                 className="object-cover object-center group-hover:scale-[1.01] transition-transform duration-700"
@@ -49,7 +49,7 @@ export default async function HomePage() {
                 <div className="max-w-3xl space-y-3 sm:space-y-4">
                   <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-red-600 text-white text-[11px] sm:text-xs font-black uppercase tracking-wider shadow-md w-fit">
                     <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-white" />
-                    <span>POSTER QUẢNG CÁO CHÍNH HÃNG 2026</span>
+                    <span>POSTER GIỚI THIỆU THƯƠNG HIỆU 2026</span>
                   </div>
 
                   <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight uppercase leading-tight drop-shadow-md">

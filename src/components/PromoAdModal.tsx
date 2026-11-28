@@ -38,11 +38,11 @@ export const PromoAdModal: React.FC = () => {
       {/* Floating Re-open Button if closed */}
       <button
         onClick={handleOpen}
-        aria-label="Xem lại poster quảng cáo"
+        aria-label="Xem lại poster giới thiệu"
         className="fixed bottom-6 right-6 z-40 px-3.5 py-2 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-pink-600 text-white font-bold text-xs uppercase tracking-wider shadow-lg hover:scale-105 transition duration-300 flex items-center gap-2 cursor-pointer border border-red-300/40"
       >
         <Sparkles className="w-4 h-4 fill-white animate-spin" style={{ animationDuration: '4s' }} />
-        <span className="hidden sm:inline">Poster Quảng Cáo</span>
+        <span className="hidden sm:inline">Poster Giới Thiệu</span>
         <span className="sm:hidden">Poster</span>
       </button>
 
@@ -54,7 +54,7 @@ export const PromoAdModal: React.FC = () => {
             <button
               onClick={handleClose}
               className="absolute top-3.5 right-3.5 z-20 w-8 h-8 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center transition cursor-pointer shadow-md"
-              aria-label="Đóng quảng cáo"
+              aria-label="Đóng poster giới thiệu"
             >
               <X className="w-5 h-5" />
             </button>
@@ -62,23 +62,23 @@ export const PromoAdModal: React.FC = () => {
             {/* Top Announcement Bar */}
             <div className="bg-gradient-to-r from-red-600 via-rose-600 to-red-600 px-4 py-2 text-center text-white font-black text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shrink-0 shadow-xs">
               <Sparkles className="w-3.5 h-3.5 fill-white" />
-              <span>POSTER QUẢNG CÁO ĐẶC BIỆT • KHÔNG NGỪNG BỎ CUỘC</span>
+              <span>POSTER GIỚI THIỆU THƯƠNG HIỆU • KHÔNG NGỪNG BỎ CUỘC</span>
               <Sparkles className="w-3.5 h-3.5 fill-white" />
             </div>
 
             {/* Scrollable Content Body */}
             <div className="overflow-y-auto p-4 sm:p-6 space-y-4">
-              {/* Advertisement Poster Image in 16:9 */}
+              {/* Introduction Poster Image in 16:9 */}
               <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden border border-gray-200 shadow-md bg-black">
                 <Image
                   src="/images/banners/hero_ad_poster.jpg"
-                  alt="Poster quảng cáo Nike: Không Ngừng Bỏ Cuộc"
+                  alt="Poster giới thiệu Nike: Không Ngừng Bỏ Cuộc"
                   fill
                   priority
                   className="object-cover"
                 />
                 <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-red-600/90 backdrop-blur-xs text-white font-extrabold text-[10px] uppercase tracking-wider border border-white/20">
-                  CHIẾN BINH SÂN CỎ 2026
+                  POSTER GIỚI THIỆU 2026
                 </div>
               </div>
 
