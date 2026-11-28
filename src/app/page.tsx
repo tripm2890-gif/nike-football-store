@@ -219,80 +219,16 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. ĐẶC BIỆT: HÌNH ẢNH GIỚI THIỆU PHIÊN BẢN TRƯNG BÀY CR7 GOAT (KHÔNG BÁN) */}
+      {/* 3. BIỂU TƯỢNG NIKE FOOTBALL - CR7 GOLDEN EMBLEM */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl overflow-hidden border-2 border-amber-300 bg-gradient-to-br from-amber-50/80 via-white to-pink-50/50 shadow-xl p-6 sm:p-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Left Image: The 4-panel CR7 photo */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative rounded-2xl overflow-hidden border-2 border-amber-400 shadow-2xl bg-black aspect-[3/4] max-w-sm mx-auto group">
-                <Image
-                  src="/images/banners/cr7_intro_showcase.jpg"
-                  alt="Hình ảnh giới thiệu phiên bản trưng bày Nike Mercurial CR7 GOAT Vàng Hoàng Kim"
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/85 text-amber-400 font-black text-[10px] uppercase tracking-wider border border-amber-400/60 shadow-md">
-                  ★ HÌNH ẢNH GIỚI THIỆU • KHÔNG BÁN
-                </div>
-                <div className="absolute bottom-3 inset-x-3 p-3 rounded-xl bg-black/80 backdrop-blur-xs text-white text-center">
-                  <p className="text-xs font-black text-amber-300 uppercase tracking-wider">
-                    PHIÊN BẢN TRƯNG BÀY LƯU NIỆM
-                  </p>
-                  <p className="text-[10px] text-gray-300 mt-0.5">
-                    Cristiano Ronaldo &bull; World Cup Golden Trophy Edition
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Content */}
-            <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs font-black uppercase tracking-wider border border-amber-300">
-                <Trophy className="w-4 h-4 text-amber-600 fill-amber-500" />
-                <span>HÌNH ẢNH GIỚI THIỆU • PHIÊN BẢN TRƯNG BÀY TRI ÂN (KHÔNG BÁN)</span>
-              </div>
-
-              <h2 className="text-2xl sm:text-4xl font-black text-gray-950 uppercase tracking-tight">
-                SIÊU PHẨM HOÀNG KIM CR7 &ldquo;GOAT&rdquo;
-                <br />
-                <span className="text-amber-600 text-lg sm:text-2xl font-bold">
-                  (PHIÊN BẢN GIỚI THIỆU BIỂU TƯỢNG • KHÔNG BÁN THƯƠNG MẠI)
-                </span>
-              </h2>
-
-              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-medium">
-                Đây là <strong>hình ảnh giới thiệu phiên bản đặc biệt</strong> được tạo riêng nhằm tôn vinh sự nghiệp huyền thoại của <strong>Cristiano Ronaldo</strong> cùng Cúp Vàng Thế Giới. Đôi giày mạ vàng kim loại phản quang lấp lánh mang tính biểu tượng văn hóa bóng đá của bảo tàng Nike.
-              </p>
-
-              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 space-y-1.5 text-xs text-amber-950 font-medium">
-                <p className="flex items-center gap-2 font-bold text-amber-900">
-                  <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span>Lưu ý quý khách: Tấm hình này chỉ nhằm mục đích giới thiệu &amp; trưng bày nghệ thuật, cửa hàng KHÔNG mở bán sản phẩm này.</span>
-                </p>
-                <p className="text-[11px] text-gray-600">
-                  Quý khách có nhu cầu mua giày thi đấu thực tế vui lòng tham khảo các mẫu giày chính hãng sẵn hàng bên dưới (đầy đủ đinh dăm TF và đinh tán FG).
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
-                <Link
-                  href="/products?ground=TF"
-                  className="px-6 py-3.5 rounded-2xl bg-pink-600 hover:bg-pink-700 text-white font-black text-xs uppercase tracking-wider transition shadow-md flex items-center gap-2"
-                >
-                  <span>Xem Giày Cỏ Nhân Tạo (TF) Đang Bán</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-
-                <Link
-                  href="/products?ground=FG"
-                  className="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider transition shadow-md flex items-center gap-2"
-                >
-                  <span>Xem Giày Cỏ Tự Nhiên (FG) Đang Bán</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
+        <div className="flex flex-col items-center justify-center">
+          <div className="relative rounded-3xl overflow-hidden border-2 border-amber-300 shadow-2xl bg-black aspect-[3/4] w-full max-w-sm sm:max-w-md group hover:border-amber-400 hover:shadow-amber-200/50 transition-all duration-500">
+            <Image
+              src="/images/banners/cr7_intro_showcase.jpg"
+              alt="Biểu tượng Nike Football - Cristiano Ronaldo CR7"
+              fill
+              className="object-cover group-hover:scale-[1.02] transition-transform duration-700"
+            />
           </div>
         </div>
       </section>
