@@ -9,6 +9,11 @@ import { ArrowRight, Flame, Sparkles, TrendingUp, Zap, Trophy, ShieldCheck } fro
 export default async function HomePage() {
   const products = await getProducts();
 
+  const tfProducts = products.filter((p) => p.ground_type === 'TF').slice(0, 6);
+  const fgProducts = products.filter((p) => p.ground_type === 'FG').slice(0, 6);
+  const tfTotal = products.filter((p) => p.ground_type === 'TF').length;
+  const fgTotal = products.filter((p) => p.ground_type === 'FG').length;
+
   const newProducts = products.filter((p) => p.is_new).slice(0, 6);
   const bestsellers = products.filter((p) => p.is_bestseller).slice(0, 6);
   const featuredProducts = products.filter((p) => p.is_featured).slice(0, 6);
@@ -120,6 +125,143 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 2-CATEGORY PROMINENT SELECTION: SÂN CỎ NHÂN TẠO (TF) VS SÂN CỎ TỰ NHIÊN (FG / MG) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-8">
+          <span className="text-xs font-black text-pink-600 uppercase tracking-widest">
+            PHÂN LOẠI MẶT SÂN THI ĐẤU
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-black text-gray-950 uppercase tracking-tight mt-1">
+            2 Lựa Chọn Mặt Sân Cho Khách Hàng
+          </h2>
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">
+            Vui lòng chọn loại mặt sân bạn thường xuyên thi đấu để xem các mẫu giày phù hợp nhất
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Card 1: Sân cỏ nhân tạo TF */}
+          <div className="relative rounded-3xl overflow-hidden border-2 border-gray-200 hover:border-pink-500 p-6 sm:p-8 bg-gradient-to-br from-pink-50/50 via-white to-pink-50/30 transition duration-300 shadow-sm hover:shadow-xl group flex flex-col justify-between space-y-6">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="px-3 py-1 rounded-full bg-pink-100 text-pink-700 font-black text-[10px] uppercase tracking-wider">
+                  PHỔ BIẾN SỐ 1 VIỆT NAM
+                </span>
+                <span className="font-mono text-xs font-bold text-gray-500">
+                  {tfTotal} Mẫu Giày Sẵn Hàng
+                </span>
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-black text-gray-950 uppercase tracking-tight flex items-center gap-2">
+                <span>🏟️ SÂN CỎ NHÂN TẠO (TF)</span>
+              </h3>
+              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-medium">
+                Đế đinh dăm cao su đúc nguyên khối chống trơn trượt trên sân cỏ nhân tạo 5-7 người. Tích hợp đệm Air Zoom / React bảo vệ tối đa đầu gối và mắt cá chân.
+              </p>
+              <ul className="text-xs text-gray-700 space-y-1.5 pt-1">
+                <li className="flex items-center gap-2">✓ Đinh dăm TF bám sân cao su không đau mỏi bàn chân</li>
+                <li className="flex items-center gap-2">✓ Đầy đủ Vapor 16, Vapor 17, Tiempo và Phantom mới nhất</li>
+                <li className="flex items-center gap-2">✓ Giá ưu đãi từ 1.390.000đ đến 3.650.000đ</li>
+              </ul>
+            </div>
+
+            <Link
+              href="/products?ground=TF"
+              className="w-full py-4 px-6 rounded-2xl bg-black hover:bg-pink-600 text-white font-black text-xs uppercase tracking-wider transition shadow-md flex items-center justify-center gap-2 group-hover:scale-[1.02]"
+            >
+              <span>Vào Xem Giày Sân Cỏ Nhân Tạo (TF)</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          {/* Card 2: Sân cỏ tự nhiên FG / MG */}
+          <div className="relative rounded-3xl overflow-hidden border-2 border-emerald-300 hover:border-emerald-600 p-6 sm:p-8 bg-gradient-to-br from-emerald-50/50 via-white to-emerald-50/30 transition duration-300 shadow-sm hover:shadow-xl group flex flex-col justify-between space-y-6">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-black text-[10px] uppercase tracking-wider">
+                  THI ĐẤU CHUYÊN NGHIỆP 11 NGƯỜI
+                </span>
+                <span className="font-mono text-xs font-bold text-gray-500">
+                  {fgTotal} Mẫu Giày Sẵn Hàng
+                </span>
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-black text-gray-950 uppercase tracking-tight flex items-center gap-2">
+                <span>🌱 SÂN CỎ TỰ NHIÊN (FG / MG)</span>
+              </h3>
+              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-medium">
+                Đế đinh tán cao FG, MG, AG cắm sâu vào mặt cỏ thật, bứt tốc và hãm phanh tức thì. Đầy đủ các phân khúc Elite, Pro, Academy vinh danh Mbappé, Vini Jr và Haaland.
+              </p>
+              <ul className="text-xs text-gray-700 space-y-1.5 pt-1">
+                <li className="flex items-center gap-2">✓ Đinh tán FG, MG, AG bứt tốc siêu hạng trên sân cỏ thật</li>
+                <li className="flex items-center gap-2">✓ Phân khúc Elite &amp; Pro thi đấu V-League, World Cup</li>
+                <li className="flex items-center gap-2">✓ Giá khuyến mãi từ 2.150.000đ đến 5.790.000đ</li>
+              </ul>
+            </div>
+
+            <Link
+              href="/products?ground=FG"
+              className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-900 to-black hover:from-emerald-700 hover:to-emerald-950 text-white font-black text-xs uppercase tracking-wider transition shadow-md flex items-center justify-center gap-2 group-hover:scale-[1.02]"
+            >
+              <span>Vào Xem Giày Sân Cỏ Tự Nhiên (FG)</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* SHOWCASE 1: SÂN CỎ NHÂN TẠO (TF) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-end justify-between mb-6 pb-3 border-b border-gray-100">
+          <div>
+            <div className="flex items-center gap-1.5 text-pink-600 text-xs font-bold uppercase tracking-wider mb-1">
+              <span>🏟️ ĐINH DĂM CAO SU SÂN 5-7 NGƯỜI</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black text-gray-950 uppercase tracking-tight">
+              Giày Đá Bóng Sân Cỏ Nhân Tạo (TF) Nổi Bật
+            </h2>
+          </div>
+          <Link
+            href="/products?ground=TF"
+            className="flex items-center gap-1 text-xs font-bold text-pink-600 hover:text-pink-700 transition"
+          >
+            <span>Xem tất cả {tfTotal} mẫu TF</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
+          {tfProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </section>
+
+      {/* SHOWCASE 2: SÂN CỎ TỰ NHIÊN (FG / MG) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-end justify-between mb-6 pb-3 border-b border-emerald-100">
+          <div>
+            <div className="flex items-center gap-1.5 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-1">
+              <span>🌱 ĐINH CAO FG/MG THI ĐẤU CHUYÊN NGHIỆP</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black text-gray-950 uppercase tracking-tight">
+              Giày Đá Bóng Sân Cỏ Tự Nhiên (FG / MG) Mới Nhất
+            </h2>
+          </div>
+          <Link
+            href="/products?ground=FG"
+            className="flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 transition"
+          >
+            <span>Xem tất cả {fgTotal} mẫu FG</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
+          {fgProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
         </div>
       </section>
 

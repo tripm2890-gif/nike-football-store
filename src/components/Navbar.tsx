@@ -39,11 +39,11 @@ export const Navbar: React.FC = () => {
 
   const navLinks = [
     { name: 'Trang Chủ', href: '/' },
+    { name: '🏟️ Cỏ Nhân Tạo (TF)', href: '/products?ground=TF' },
+    { name: '🌱 Cỏ Tự Nhiên (FG)', href: '/products?ground=FG' },
     { name: 'Mercurial Vapor', href: '/products?category=mercurial' },
-    { name: 'Nike Phantom', href: '/products?category=phantom' },
     { name: 'Nike Tiempo', href: '/products?category=tiempo' },
-    { name: 'Cỏ Nhân Tạo (TF)', href: '/products?category=tf' },
-    { name: 'Cỏ Tự Nhiên (FG)', href: '/products?category=fg' },
+    { name: 'Nike Phantom', href: '/products?category=phantom' },
     { name: 'Theo Dõi Đơn Hàng', href: '/orders' },
     { name: 'Tất Cả Giày', href: '/products' },
   ];

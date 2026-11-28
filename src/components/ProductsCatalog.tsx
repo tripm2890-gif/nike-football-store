@@ -31,6 +31,8 @@ export const ProductsCatalog: React.FC<ProductsCatalogProps> = ({ initialProduct
   useEffect(() => {
     const cat = searchParams.get('category') as ProductCategory;
     if (cat) setSelectedCategory(cat);
+    const gr = searchParams.get('ground');
+    if (gr === 'TF' || gr === 'FG') setGroundType(gr);
     const s = searchParams.get('search');
     if (s !== null) setSearch(s);
   }, [searchParams]);
@@ -38,11 +40,11 @@ export const ProductsCatalog: React.FC<ProductsCatalogProps> = ({ initialProduct
   // Categories list
   const categoriesList: { id: ProductCategory; label: string }[] = [
     { id: 'all', label: 'Tất cả sản phẩm' },
-    { id: 'mercurial', label: 'Nike Mercurial Vapor' },
-    { id: 'phantom', label: 'Nike Phantom' },
+    { id: 'tf', label: '🏟️ Sân cỏ nhân tạo (TF)' },
+    { id: 'fg', label: '🌱 Sân cỏ tự nhiên (FG)' },
+    { id: 'mercurial', label: 'Nike Mercurial' },
     { id: 'tiempo', label: 'Nike Tiempo' },
-    { id: 'tf', label: 'Giày cỏ nhân tạo TF' },
-    { id: 'fg', label: 'Giày cỏ tự nhiên FG' },
+    { id: 'phantom', label: 'Nike Phantom' },
   ];
 
   // Filtering & Sorting
@@ -140,6 +142,9 @@ export const ProductsCatalog: React.FC<ProductsCatalogProps> = ({ initialProduct
   const displayedList = filteredProducts.slice(0, visibleCount);
   const hasMore = visibleCount < filteredProducts.length;
 
+  const tfCount = initialProducts.filter((p) => p.ground_type === 'TF' || p.category === 'tf').length;
+  const fgCount = initialProducts.filter((p) => p.ground_type === 'FG' || p.category === 'fg').length;
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 bg-white">
       {/* Category Header Banner with Soft Pastel Pink Gradient */}
@@ -151,11 +156,127 @@ export const ProductsCatalog: React.FC<ProductsCatalogProps> = ({ initialProduct
             <span className="text-pink-600 font-bold">{CATEGORY_NAMES[selectedCategory] || 'Danh Mục Giày'}</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black text-gray-950 uppercase tracking-tight font-sans">
-            {CATEGORY_NAMES[selectedCategory] || 'Tất Cả Sản Phẩm'}
+            {groundType === 'TF' || selectedCategory === 'tf'
+              ? '🏟️ GIÀY BÓNG ĐÁ SÂN CỎ NHÂN TẠO (TF)'
+              : groundType === 'FG' || selectedCategory === 'fg'
+              ? '🌱 GIÀY BÓNG ĐÁ SÂN CỎ TỰ NHIÊN (FG / MG)'
+              : CATEGORY_NAMES[selectedCategory] || 'Tất Cả Giày Bóng Đá'}
           </h1>
           <p className="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed">
-            {CATEGORY_DESCRIPTIONS[selectedCategory] || 'Bộ sưu tập giày bóng đá Nike chính hãng cao cấp.'}
+            {groundType === 'TF' || selectedCategory === 'tf'
+              ? 'Hệ thống đinh dăm cao su bám sân 5-7 người, đệm Air Zoom chống chấn thương, bảo vệ đầu gối và mắt cá chân.'
+              : groundType === 'FG' || selectedCategory === 'fg'
+              ? 'Hệ thống đinh tán cao FG, MG, AG bứt tốc siêu hạng trên sân cỏ tự nhiên 11 người và cỏ dày chuẩn quốc tế.'
+              : CATEGORY_DESCRIPTIONS[selectedCategory] || 'Bộ sưu tập giày bóng đá Nike chính hãng cao cấp.'}
           </p>
+        </div>
+      </div>
+
+      {/* 2-CATEGORY PROMINENT SWITCHER: SÂN CỎ NHÂN TẠO (TF) & SÂN CỎ TỰ NHIÊN (FG) */}
+      <div className="mb-8 p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-pink-50/50 via-white to-pink-50/50 border border-pink-200/90 shadow-sm space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-2 border-b border-pink-100">
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-widest text-pink-600 block">
+              PHÂN LOẠI MẶT SÂN CHÍNH THỨC
+            </span>
+            <h2 className="text-base sm:text-lg font-black text-gray-950 uppercase">
+              Chọn Giày Theo Mặt Sân Thi Đấu Của Bạn
+            </h2>
+          </div>
+          <div className="flex items-center gap-2">
+            {(groundType !== 'all' || selectedCategory !== 'all') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setGroundType('all');
+                  setSelectedCategory('all');
+                }}
+                className="text-xs font-bold text-pink-600 hover:text-black underline cursor-pointer"
+              >
+                Xem tất cả ({initialProducts.length})
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {/* Mục 1: Sân cỏ nhân tạo TF */}
+          <button
+            type="button"
+            onClick={() => {
+              if (groundType === 'TF' || selectedCategory === 'tf') {
+                setGroundType('all');
+                setSelectedCategory('all');
+              } else {
+                setGroundType('TF');
+                setSelectedCategory('all');
+              }
+            }}
+            className={`p-4 sm:p-5 rounded-2xl border text-left transition duration-300 cursor-pointer flex items-center justify-between gap-3 ${
+              groundType === 'TF' || selectedCategory === 'tf'
+                ? 'bg-black text-white border-black ring-4 ring-pink-200 shadow-md scale-[1.01]'
+                : 'bg-white hover:bg-pink-50/40 text-gray-900 border-gray-200 hover:border-pink-300'
+            }`}
+          >
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xl">🏟️</span>
+                <span className="font-black text-sm sm:text-base uppercase tracking-tight">SÂN CỎ NHÂN TẠO (TF)</span>
+                <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-black ${
+                  groundType === 'TF' || selectedCategory === 'tf' ? 'bg-pink-600 text-white' : 'bg-pink-100 text-pink-700'
+                }`}>
+                  {tfCount} Mẫu Giày
+                </span>
+              </div>
+              <p className={`text-xs leading-relaxed ${groundType === 'TF' || selectedCategory === 'tf' ? 'text-gray-300' : 'text-gray-500'}`}>
+                Đế đinh dăm cao su bám sân 5-7 người, đệm Zoom êm ái, bảo vệ khớp gối &amp; cổ chân
+              </p>
+            </div>
+            <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 border text-xs font-bold ${
+              groundType === 'TF' || selectedCategory === 'tf' ? 'bg-pink-600 border-pink-500 text-white' : 'border-gray-300 text-transparent'
+            }`}>
+              ✓
+            </div>
+          </button>
+
+          {/* Mục 2: Sân cỏ tự nhiên FG / MG */}
+          <button
+            type="button"
+            onClick={() => {
+              if (groundType === 'FG' || selectedCategory === 'fg') {
+                setGroundType('all');
+                setSelectedCategory('all');
+              } else {
+                setGroundType('FG');
+                setSelectedCategory('all');
+              }
+            }}
+            className={`p-4 sm:p-5 rounded-2xl border text-left transition duration-300 cursor-pointer flex items-center justify-between gap-3 ${
+              groundType === 'FG' || selectedCategory === 'fg'
+                ? 'bg-gradient-to-r from-emerald-950 to-black text-white border-emerald-500 ring-4 ring-emerald-200 shadow-md scale-[1.01]'
+                : 'bg-white hover:bg-emerald-50/40 text-gray-900 border-gray-200 hover:border-emerald-300'
+            }`}
+          >
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xl">🌱</span>
+                <span className="font-black text-sm sm:text-base uppercase tracking-tight">SÂN CỎ TỰ NHIÊN (FG / MG)</span>
+                <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-black ${
+                  groundType === 'FG' || selectedCategory === 'fg' ? 'bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-800'
+                }`}>
+                  {fgCount} Mẫu Giày
+                </span>
+              </div>
+              <p className={`text-xs leading-relaxed ${groundType === 'FG' || selectedCategory === 'fg' ? 'text-gray-300' : 'text-gray-500'}`}>
+                Đế đinh tán cao FG, MG, AG bứt tốc siêu hạng trên sân cỏ thật 11 người và cỏ dày
+              </p>
+            </div>
+            <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 border text-xs font-bold ${
+              groundType === 'FG' || selectedCategory === 'fg' ? 'bg-emerald-500 border-emerald-400 text-white' : 'border-gray-300 text-transparent'
+            }`}>
+              ✓
+            </div>
+          </button>
         </div>
       </div>
 
