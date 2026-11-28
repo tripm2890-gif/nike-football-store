@@ -42,29 +42,22 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Category Action Buttons below the poster */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          {/* 2 Surface Category Action Buttons below the poster */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 max-w-3xl mx-auto pt-1">
             <Link
               href="/products?ground=TF"
-              className="px-6 sm:px-8 py-3.5 sm:py-4 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-black uppercase tracking-wider text-xs rounded-2xl transition shadow-lg flex items-center gap-2 cursor-pointer"
+              className="py-4 px-6 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-black uppercase tracking-wider text-xs sm:text-sm rounded-2xl transition shadow-lg hover:shadow-xl flex items-center justify-center gap-2.5 cursor-pointer group"
             >
-              <span>🏟️ Giày Sân Cỏ Nhân Tạo (TF) ({tfTotal} mẫu)</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>🏟️ Giày Sân Cỏ Nhân Tạo ({tfTotal} mẫu)</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
 
             <Link
               href="/products?ground=FG"
-              className="px-6 sm:px-8 py-3.5 sm:py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase tracking-wider text-xs rounded-2xl transition shadow-lg flex items-center gap-2 cursor-pointer"
+              className="py-4 px-6 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black uppercase tracking-wider text-xs sm:text-sm rounded-2xl transition shadow-lg hover:shadow-xl flex items-center justify-center gap-2.5 cursor-pointer group"
             >
-              <span>🌱 Giày Sân Cỏ Tự Nhiên (FG) ({fgTotal} mẫu)</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-
-            <Link
-              href="/products"
-              className="px-6 sm:px-7 py-3.5 sm:py-4 bg-white hover:bg-gray-50 text-gray-950 border border-gray-300 font-bold uppercase tracking-wider text-xs rounded-2xl transition shadow-sm flex items-center gap-2 cursor-pointer"
-            >
-              <span>Tất Cả Sản Phẩm ({products.length})</span>
+              <span>🌱 Giày Sân Cỏ Tự Nhiên ({fgTotal} mẫu)</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
 
