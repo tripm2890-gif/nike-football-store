@@ -36,50 +36,33 @@ export default async function HomePage() {
                 priority
                 className="object-cover object-center group-hover:scale-[1.01] transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent flex flex-col justify-end p-5 sm:p-8 lg:p-12">
-                <div className="max-w-3xl space-y-3 sm:space-y-4">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-red-600 text-white text-[11px] sm:text-xs font-black uppercase tracking-wider shadow-md w-fit">
-                    <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-white" />
-                    <span>POSTER GIỚI THIỆU THƯƠNG HIỆU 2026</span>
-                  </div>
-
-                  <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight uppercase leading-tight drop-shadow-md">
-                    KHÔNG NGỪNG <span className="text-red-500">BỎ CUỘC.</span>
-                    <br />
-                    BỨT PHÁ <span className="text-pink-400">MỌI GIỚI HẠN.</span>
-                  </h1>
-
-                  <p className="text-gray-200 text-xs sm:text-sm lg:text-base font-medium max-w-2xl leading-relaxed drop-shadow hidden sm:block">
-                    Tinh thần bất diệt của những chân sút kiên cường nhất. Khám phá ngay bộ sưu tập giày bóng đá Nike chính hãng đỉnh cao dành riêng cho <strong>Sân Cỏ Nhân Tạo (TF)</strong> và <strong>Sân Cỏ Tự Nhiên (FG)</strong>.
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <Link
-                      href="/products?ground=TF"
-                      className="px-5 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-black uppercase tracking-wider text-xs rounded-2xl transition shadow-lg flex items-center gap-2 cursor-pointer"
-                    >
-                      <span>🏟️ Giày Sân Cỏ Nhân Tạo (TF) ({tfTotal} mẫu)</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-
-                    <Link
-                      href="/products?ground=FG"
-                      className="px-5 sm:px-8 py-3 sm:py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase tracking-wider text-xs rounded-2xl transition shadow-lg flex items-center gap-2 cursor-pointer"
-                    >
-                      <span>🌱 Giày Sân Cỏ Tự Nhiên (FG) ({fgTotal} mẫu)</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-
-                    <Link
-                      href="/products"
-                      className="px-5 sm:px-7 py-3 sm:py-4 bg-white/90 hover:bg-white text-gray-950 font-bold uppercase tracking-wider text-xs rounded-2xl transition shadow-md flex items-center gap-2 cursor-pointer backdrop-blur-xs"
-                    >
-                      <span>Tất Cả Sản Phẩm ({products.length})</span>
-                    </Link>
-                  </div>
-                </div>
-              </div>
             </div>
+          </div>
+
+          {/* Category Action Buttons below the poster */}
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <Link
+              href="/products?ground=TF"
+              className="px-6 sm:px-8 py-3.5 sm:py-4 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-black uppercase tracking-wider text-xs rounded-2xl transition shadow-lg flex items-center gap-2 cursor-pointer"
+            >
+              <span>🏟️ Giày Sân Cỏ Nhân Tạo (TF) ({tfTotal} mẫu)</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+
+            <Link
+              href="/products?ground=FG"
+              className="px-6 sm:px-8 py-3.5 sm:py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase tracking-wider text-xs rounded-2xl transition shadow-lg flex items-center gap-2 cursor-pointer"
+            >
+              <span>🌱 Giày Sân Cỏ Tự Nhiên (FG) ({fgTotal} mẫu)</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+
+            <Link
+              href="/products"
+              className="px-6 sm:px-7 py-3.5 sm:py-4 bg-white hover:bg-gray-50 text-gray-950 border border-gray-300 font-bold uppercase tracking-wider text-xs rounded-2xl transition shadow-sm flex items-center gap-2 cursor-pointer"
+            >
+              <span>Tất Cả Sản Phẩm ({products.length})</span>
+            </Link>
           </div>
 
           {/* Quick Value Props Banner */}
