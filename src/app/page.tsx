@@ -115,18 +115,6 @@ export default async function HomePage() {
 
       {/* 2-CATEGORY PROMINENT SELECTION: SÂN CỎ NHÂN TẠO (TF) VS SÂN CỎ TỰ NHIÊN (FG / MG) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-8">
-          <span className="text-xs font-black text-pink-600 uppercase tracking-widest">
-            PHÂN LOẠI MẶT SÂN THI ĐẤU
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-black text-gray-950 uppercase tracking-tight mt-1">
-            2 Lựa Chọn Mặt Sân Cho Khách Hàng
-          </h2>
-          <p className="text-xs sm:text-sm text-gray-500 mt-1">
-            Vui lòng chọn loại mặt sân bạn thường xuyên thi đấu để xem các mẫu giày phù hợp nhất
-          </p>
-        </div>
-
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Card 1: Sân cỏ nhân tạo TF */}
           <div className="relative rounded-3xl overflow-hidden border-2 border-gray-200 hover:border-pink-500 p-6 sm:p-8 bg-gradient-to-br from-pink-50/50 via-white to-pink-50/30 transition duration-300 shadow-sm hover:shadow-xl group flex flex-col justify-between space-y-6">
