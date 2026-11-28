@@ -4,7 +4,7 @@ import { INITIAL_ORDERS, TRACKING_STEPS_META, buildTrackingHistory } from '@/dat
 import { INITIAL_REVIEWS } from '@/data/reviews';
 import { supabase, isSupabaseConfigured } from './supabase';
 
-const PRODUCTS_STORAGE_KEY = 'nike_football_store_boots_v8';
+const PRODUCTS_STORAGE_KEY = 'nike_football_store_boots_v9';
 const ORDERS_STORAGE_KEY = 'nike_football_orders_v2';
 const USERS_STORAGE_KEY = 'nike_store_users_v1';
 const REVIEWS_STORAGE_KEY = 'nike_football_reviews_v2';
@@ -72,7 +72,7 @@ export async function getProducts(): Promise<Product[]> {
 
   // Clean up legacy keys
   if (typeof window !== 'undefined') {
-    ['nike_store_products_v1', 'nike_store_products_v2', 'nike_store_products_v3', 'nike_football_store_boots_v4', 'nike_football_store_boots_v5', 'nike_football_store_boots_v6', 'nike_football_store_boots_v7'].forEach((k) => {
+    ['nike_store_products_v1', 'nike_store_products_v2', 'nike_store_products_v3', 'nike_football_store_boots_v4', 'nike_football_store_boots_v5', 'nike_football_store_boots_v6', 'nike_football_store_boots_v7', 'nike_football_store_boots_v8'].forEach((k) => {
       try { localStorage.removeItem(k); } catch {}
     });
   }
