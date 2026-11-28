@@ -2,6 +2,9 @@ import React, { Suspense } from 'react';
 import { getProducts } from '@/lib/db';
 import { ProductsCatalog } from '@/components/ProductsCatalog';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export default async function ProductsPage() {
   const products = await getProducts();
 
