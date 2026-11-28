@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ShieldCheck, Truck, RefreshCw, PhoneCall, Mail, MapPin } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -56,10 +57,13 @@ export const Footer: React.FC = () => {
           {/* Store Info */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center shadow-xs">
-                <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6 text-white -rotate-12">
-                  <path d="M21.707 5.293a1 1 0 0 0-1.414 0L9 16.586l-4.293-4.293a1 1 0 0 0-1.414 1.414l5 5a1 1 0 0 0 1.414 0l12-12a1 1 0 0 0 0-1.414z" />
-                </svg>
+              <div className="relative h-11 w-28 bg-black rounded-xl overflow-hidden p-1 shadow-xs border border-gray-800 flex items-center justify-center">
+                <Image
+                  src="/images/logo.png"
+                  alt="Nike Football Store Logo"
+                  fill
+                  className="object-contain p-0.5"
+                />
               </div>
               <span className="text-xl font-black text-gray-900 tracking-wider uppercase">
                 NIKE <span className="text-pink-600">FOOTBALL STORE</span>

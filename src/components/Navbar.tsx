@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -67,21 +68,21 @@ export const Navbar: React.FC = () => {
         <div className="flex items-center justify-between h-20 gap-4">
           {/* Logo & Store Name */}
           <Link href="/" className="flex items-center gap-3 shrink-0 group">
-            {/* Nike Swoosh in Pink/Black */}
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center p-2 shadow-sm shadow-pink-200 group-hover:scale-105 transition duration-300">
-              <svg
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className="w-8 h-8 text-white -rotate-12 transform"
-              >
-                <path d="M21.707 5.293a1 1 0 0 0-1.414 0L9 16.586l-4.293-4.293a1 1 0 0 0-1.414 1.414l5 5a1 1 0 0 0 1.414 0l12-12a1 1 0 0 0 0-1.414z" />
-              </svg>
+            {/* New Official Logo with Nike Swoosh & Shopping Cart */}
+            <div className="relative h-12 w-28 sm:w-32 bg-black rounded-xl overflow-hidden p-1 shadow-md border border-gray-800 flex items-center justify-center group-hover:scale-105 transition duration-300">
+              <Image
+                src="/images/logo.png"
+                alt="Nike Football Store Logo"
+                fill
+                priority
+                className="object-contain p-0.5"
+              />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl sm:text-2xl font-black tracking-tight text-gray-900 flex items-center gap-1.5 uppercase font-sans">
+              <span className="text-lg sm:text-xl font-black tracking-tight text-gray-950 flex items-center gap-1 uppercase font-sans">
                 NIKE <span className="text-pink-600">FOOTBALL</span>
               </span>
-              <span className="text-[10px] tracking-widest text-gray-500 uppercase font-semibold">
+              <span className="text-[10px] tracking-widest text-gray-500 uppercase font-bold">
                 Store Chính Hãng
               </span>
             </div>
