@@ -35,11 +35,11 @@ export const PromoAdModal: React.FC = () => {
 
   return (
     <>
-      {/* Floating Re-open Button if closed */}
+      {/* Floating Re-open Button if closed (Đặt bên góc trái để không đè lên bóng chat bên phải) */}
       <button
         onClick={handleOpen}
         aria-label="Xem lại poster giới thiệu"
-        className="fixed bottom-6 right-6 z-40 px-3.5 py-2 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-pink-600 text-white font-bold text-xs uppercase tracking-wider shadow-lg hover:scale-105 transition duration-300 flex items-center gap-2 cursor-pointer border border-red-300/40"
+        className="fixed bottom-6 left-6 z-40 px-3.5 py-2 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-pink-600 text-white font-bold text-xs uppercase tracking-wider shadow-lg hover:scale-105 transition duration-300 flex items-center gap-2 cursor-pointer border border-red-300/40"
       >
         <Sparkles className="w-4 h-4 fill-white animate-spin" style={{ animationDuration: '4s' }} />
         <span className="hidden sm:inline">Poster Giới Thiệu</span>

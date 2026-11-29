@@ -224,33 +224,41 @@ export const AiCustomerChat: React.FC = () => {
 
   return (
     <>
-      {/* 1. FLOATING CHAT BUTTON (BOTTOM RIGHT) */}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2">
+      {/* 1. FLOATING CHAT BUBBLE (BOTTOM RIGHT) - THIẾT KẾ GỌN GÀNG, TINH TẾ */}
+      <div className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2.5">
         {!isOpen && (
-          <div className="bg-white/95 backdrop-blur-md text-gray-900 border border-gray-200 shadow-xl rounded-2xl px-3.5 py-2 text-xs font-bold flex items-center gap-2 animate-bounce cursor-pointer"
+          <button
             onClick={() => setIsOpen(true)}
+            className="group hidden sm:flex items-center gap-2 py-2 px-3.5 bg-white/95 backdrop-blur-md hover:bg-white text-gray-900 border border-gray-200/90 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer text-xs font-bold"
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Chat hỏi Trợ Lý AI Nike (24/7)</span>
-            <span className="text-[10px] bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full font-black">
-              Online
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-          </div>
+            <span className="group-hover:text-pink-600 transition-colors">Chat hỏi tư vấn AI</span>
+            <span className="text-[10px] text-pink-600 bg-pink-50 px-1.5 py-0.5 rounded-full font-black">24/7</span>
+          </button>
         )}
 
         <button
           id="ai-chat-trigger-btn"
           onClick={() => setIsOpen(!isOpen)}
-          className="relative w-14 h-14 rounded-full bg-gradient-to-r from-pink-600 via-rose-600 to-black text-white shadow-2xl hover:scale-105 transition-all duration-300 flex items-center justify-center cursor-pointer group border-2 border-white"
-          aria-label="Mở cửa sổ Chat AI"
+          className={`relative w-13 h-13 sm:w-14 sm:h-14 rounded-full flex items-center justify-center cursor-pointer shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 border-2 border-white ${
+            isOpen
+              ? 'bg-black text-white hover:bg-gray-800'
+              : 'bg-gradient-to-tr from-pink-600 via-rose-600 to-pink-500 text-white shadow-pink-500/25'
+          }`}
+          aria-label={isOpen ? 'Đóng cửa sổ chat' : 'Mở bóng chat hỏi đáp AI'}
+          title={isOpen ? 'Đóng chat' : 'Bấm để hỏi đáp / tư vấn giày'}
         >
           {isOpen ? (
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5 sm:w-6 sm:h-6" />
           ) : (
             <>
-              <MessageSquare className="w-6 h-6 group-hover:scale-110 transition-transform" />
+              <MessageSquare className="w-6 h-6 fill-white/20" />
+              <span className="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center border-2 border-white shadow-sm">
+                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center border-2 border-white shadow-sm animate-pulse">
                   {unreadCount}
                 </span>
               )}

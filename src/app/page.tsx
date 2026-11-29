@@ -3,7 +3,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { getProducts } from '@/lib/db';
 import { PromoAdModal } from '@/components/PromoAdModal';
-import { HomeAiSupportCard } from '@/components/HomeAiSupportCard';
 import {
   ArrowRight,
   ShieldCheck,
@@ -190,9 +189,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* 3. TRUNG TÂM CHAT & TƯ VẤN KHÁCH HÀNG AI 24/7 (ĐỒNG BỘ ACC CHỦ) */}
-      <HomeAiSupportCard />
     </div>
   );
 }
