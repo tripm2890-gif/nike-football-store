@@ -9,10 +9,11 @@ interface AuthContextType {
   user: UserProfile | null;
   isAdmin: boolean;
   isLoading: boolean;
-  signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  signIn: (identifier: string, password: string) => Promise<{ success: boolean; error?: string }>;
   signUp: (fullName: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ success: boolean; message?: string; error?: string }>;
+  loginAsOwner: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -124,43 +125,53 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem(LOCAL_CREDENTIALS_KEY, JSON.stringify(creds));
   };
 
+  const loginAsOwner = async () => {
+    setIsLoading(true);
+    const ownerProfile: UserProfile = {
+      id: 'owner-tri',
+      email: '0901849636@nikefootball.vn',
+      full_name: 'Chủ Cửa Hàng (Tri)',
+      phone: '0901849636',
+      address: 'Trụ sở Nike Football Store, TP. Hồ Chí Minh',
+      role: 'admin',
+      created_at: new Date('2024-01-01').toISOString(),
+    };
+    await saveUserProfile(ownerProfile);
+    saveLocalSession(ownerProfile);
+    setIsLoading(false);
+  };
+
   const signIn = async (identifier: string, password: string): Promise<{ success: boolean; error?: string }> => {
     setIsLoading(true);
     const rawInput = (identifier || '').trim();
     const cleanInput = rawInput.toLowerCase();
+    const normDigits = rawInput.replace(/[^0-9]/g, '');
     const cleanPhone = rawInput.replace(/\s+/g, '');
+    const cleanPw = (password || '').trim();
 
     // 1. Kiểm tra tài khoản Acc Chủ trực tiếp (ưu tiên cao nhất)
     const isOwnerAccount =
-      cleanPhone === '0901849636' ||
-      cleanInput === '0901849636@nikefootball.vn' ||
+      normDigits === '0901849636' ||
+      normDigits === '84901849636' ||
+      cleanInput.includes('0901849636') ||
       cleanInput === 'chushop@nikefootball.vn' ||
-      cleanInput === 'admin@nikefootball.vn';
+      cleanInput === 'admin@nikefootball.vn' ||
+      cleanInput.includes('chushop');
 
     if (isOwnerAccount) {
       const isValidOwnerPassword =
-        password === 'Tri@2006' ||
-        password === 'admin123456';
+        cleanPw === 'Tri@2006' ||
+        cleanPw.toLowerCase() === 'tri@2006' ||
+        cleanPw === 'admin123456';
 
       if (isValidOwnerPassword) {
-        const ownerProfile: UserProfile = {
-          id: 'owner-tri',
-          email: '0901849636@nikefootball.vn',
-          full_name: 'Chủ Cửa Hàng (Tri)',
-          phone: '0901849636',
-          address: 'Trụ sở Nike Football Store, TP. Hồ Chí Minh',
-          role: 'admin',
-          created_at: new Date('2024-01-01').toISOString(),
-        };
-        await saveUserProfile(ownerProfile);
-        saveLocalSession(ownerProfile);
-        setIsLoading(false);
+        await loginAsOwner();
         return { success: true };
       } else {
         setIsLoading(false);
         return {
           success: false,
-          error: 'Mật khẩu Acc Chủ không chính xác. Mật khẩu chuẩn là: Tri@2006',
+          error: 'Mật khẩu Acc Chủ không đúng. Vui lòng nhập mật khẩu: Tri@2006',
         };
       }
     }
@@ -349,6 +360,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         signUp,
         signOut,
         resetPassword,
+        loginAsOwner,
       }}
     >
       {children}
