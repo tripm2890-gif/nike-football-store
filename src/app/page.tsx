@@ -3,7 +3,19 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { getProducts } from '@/lib/db';
 import { PromoAdModal } from '@/components/PromoAdModal';
-import { ArrowRight, Flame, Zap, Trophy, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  ShieldCheck,
+  Zap,
+  Trophy,
+  Flame,
+  PhoneCall,
+  RotateCcw,
+  PackageCheck,
+  Sparkles,
+  Clock,
+  CheckCircle2
+} from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -15,202 +27,207 @@ export default async function HomePage() {
   const fgTotal = products.filter((p) => p.ground_type === 'FG').length;
 
   return (
-    <div className="space-y-12 sm:space-y-16 pb-20 bg-white">
-      {/* 0. PROMO ADVERTISEMENT MODAL (Tấm quảng cáo xuất hiện khi mở trang đầu) */}
+    <div className="space-y-6 sm:space-y-10 pb-16 bg-gray-50/40">
+      {/* 0. PROMO ADVERTISEMENT MODAL (Tấm quảng cáo xuất hiện khi mở trang) */}
       <PromoAdModal />
 
-      {/* 1. HERO BANNER - POSTER GIỚI THIỆU CHÍNH: KHÔNG NGỪNG BỎ CUỘC */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF5F8] via-[#FFF9FB] to-white border-b border-gray-100 py-6 sm:py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          {/* Main Hero Billboard Poster */}
-          <div className="relative rounded-3xl overflow-hidden shadow-2xl border-2 border-gray-900 bg-black group">
-            <div className="relative aspect-[16/9] w-full max-h-[640px]">
-              <Image
-                src="/images/banners/hero_ad_poster.jpg"
-                alt="Poster giới thiệu Nike Football: Không Ngừng Bỏ Cuộc"
-                fill
-                priority
-                className="object-cover object-center group-hover:scale-[1.01] transition-transform duration-700"
-              />
+      {/* 1. COMPACT HERO SECTION: SPLIT LAYOUT (LEFT: 2 CATEGORY SELECTION | RIGHT: BILLBOARD POSTER) */}
+      <section className="bg-white border-b border-gray-200/80 pt-4 sm:pt-6 pb-6 sm:pb-8 shadow-2xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Main 2-Column Split Hero: Compact, Clean, Everything Above The Fold */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+            
+            {/* CỘT BÊN TRÁI: CÁC MỤC NẰM MỘT BÊN ĐỂ KHÁCH HÀNG DỄ LỰA CHỌN */}
+            <div className="lg:col-span-5 flex flex-col justify-between space-y-4 p-5 sm:p-6 bg-gradient-to-b from-gray-50/90 via-white to-pink-50/20 rounded-3xl border border-gray-200 shadow-xs">
+              <div className="space-y-3.5">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black text-white text-[11px] font-black uppercase tracking-wider shadow-2xs">
+                    <Sparkles className="w-3.5 h-3.5 text-pink-400" />
+                    <span>Nike Football Official</span>
+                  </span>
+                  <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                    {tfTotal + fgTotal} Mẫu Sẵn Hàng
+                  </span>
+                </div>
+
+                <div>
+                  <h1 className="text-2xl sm:text-3xl font-black text-gray-950 uppercase tracking-tight leading-snug">
+                    Chọn Mặt Sân <br />
+                    <span className="text-pink-600">Thi Đấu Của Bạn</span>
+                  </h1>
+                  <p className="text-xs text-gray-600 mt-1 leading-relaxed font-medium">
+                    Nhấp vào loại mặt sân bạn thi đấu để xem ngay danh mục giày phù hợp:
+                  </p>
+                </div>
+
+                {/* 2 LỰA CHỌN MẶT SÂN NỔI BẬT NẰM MỘT BÊN */}
+                <div className="space-y-3 pt-1">
+                  {/* Mục 1: Giày Sân Cỏ Nhân Tạo TF */}
+                  <Link
+                    href="/products?ground=TF"
+                    className="block group relative p-4 rounded-2xl border-2 border-pink-200 hover:border-pink-500 bg-white hover:bg-gradient-to-r hover:from-pink-50/70 hover:to-white transition-all duration-300 shadow-2xs hover:shadow-md cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xl">🏟️</span>
+                          <span className="text-sm font-black text-gray-950 uppercase tracking-tight group-hover:text-pink-600 transition">
+                            Sân Cỏ Nhân Tạo (TF)
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 font-extrabold text-[10px] tracking-wide">
+                            {tfTotal} MẪU
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-600 font-medium">
+                          Đinh dăm bám sân cao su 5-7 người • Đệm Zoom êm chân
+                        </p>
+                      </div>
+                      <div className="w-9 h-9 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center shrink-0 group-hover:bg-pink-600 group-hover:text-white transition shadow-2xs">
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                      </div>
+                    </div>
+                  </Link>
+
+                  {/* Mục 2: Giày Sân Cỏ Tự Nhiên FG */}
+                  <Link
+                    href="/products?ground=FG"
+                    className="block group relative p-4 rounded-2xl border-2 border-emerald-200 hover:border-emerald-600 bg-white hover:bg-gradient-to-r hover:from-emerald-50/70 hover:to-white transition-all duration-300 shadow-2xs hover:shadow-md cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xl">🌱</span>
+                          <span className="text-sm font-black text-gray-950 uppercase tracking-tight group-hover:text-emerald-700 transition">
+                            Sân Cỏ Tự Nhiên (FG)
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px] tracking-wide">
+                            {fgTotal} MẪU
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-600 font-medium">
+                          Đinh tán bứt tốc sân cỏ thật 11 người • Phân khúc Elite/Pro
+                        </p>
+                      </div>
+                      <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition shadow-2xs">
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                      </div>
+                    </div>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Thông tin hỗ trợ thực tế của Shop */}
+              <div className="pt-3 border-t border-gray-200 flex items-center justify-between text-xs text-gray-600">
+                <div className="flex items-center gap-1.5 font-bold text-gray-800">
+                  <PhoneCall className="w-3.5 h-3.5 text-pink-600" />
+                  <span>Hotline: <span className="text-pink-600 font-extrabold">098.289.xxxx</span></span>
+                </div>
+                <div className="flex items-center gap-1 text-[11px] font-semibold text-gray-500">
+                  <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Mở cửa 8h - 22h</span>
+                </div>
+              </div>
+            </div>
+
+            {/* CỘT BÊN PHẢI: POSTER QUẢNG CÁO "KHÔNG NGỪNG BỎ CUỘC" GỌN GÀNG, SẮC NÉT */}
+            <div className="lg:col-span-7 flex flex-col justify-center">
+              <div className="relative rounded-3xl overflow-hidden shadow-xl border border-gray-900 bg-black aspect-[16/10] sm:aspect-[16/9] w-full group">
+                <Image
+                  src="/images/banners/hero_ad_poster.jpg"
+                  alt="Poster quảng cáo Nike Football: Không Ngừng Bỏ Cuộc"
+                  fill
+                  priority
+                  className="object-cover object-center group-hover:scale-[1.01] transition-transform duration-700"
+                />
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* 2. THANH CAM KẾT THỰC TẾ (REALISTIC E-COMMERCE GUARANTEE BAR) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl bg-white border border-gray-200 shadow-2xs">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-center text-pink-600 shrink-0">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-xs font-black text-gray-900 uppercase">100% Chính Hãng</p>
+              <p className="text-[11px] text-gray-500">Đền gấp 10 lần nếu phát hiện giả</p>
             </div>
           </div>
 
-          {/* 2 Surface Category Action Buttons below the poster */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 max-w-3xl mx-auto pt-1">
-            <Link
-              href="/products?ground=TF"
-              className="py-4 px-6 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-black uppercase tracking-wider text-xs sm:text-sm rounded-2xl transition shadow-lg hover:shadow-xl flex items-center justify-center gap-2.5 cursor-pointer group"
-            >
-              <span>🏟️ Giày Sân Cỏ Nhân Tạo ({tfTotal} mẫu)</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
-
-            <Link
-              href="/products?ground=FG"
-              className="py-4 px-6 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black uppercase tracking-wider text-xs sm:text-sm rounded-2xl transition shadow-lg hover:shadow-xl flex items-center justify-center gap-2.5 cursor-pointer group"
-            >
-              <span>🌱 Giày Sân Cỏ Tự Nhiên ({fgTotal} mẫu)</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">
+              <PackageCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-xs font-black text-gray-900 uppercase">Kiểm Tra Hàng (COD)</p>
+              <p className="text-[11px] text-gray-500">Thử chân ưng ý mới thanh toán</p>
+            </div>
           </div>
 
-          {/* Quick Value Props Banner */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-5 rounded-2xl bg-white border border-gray-150 shadow-xs">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-center text-pink-600 shrink-0">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs font-black text-gray-900 uppercase">100% Chính Hãng</p>
-                <p className="text-[11px] text-gray-500">Bảo hành 12 tháng</p>
-              </div>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shrink-0">
+              <RotateCcw className="w-5 h-5" />
             </div>
-
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">
-                <Zap className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs font-black text-gray-900 uppercase">2 Loại Mặt Sân</p>
-                <p className="text-[11px] text-gray-500">Đinh TF &amp; FG chuyên biệt</p>
-              </div>
+            <div>
+              <p className="text-xs font-black text-gray-900 uppercase">Đổi Size 7 Ngày</p>
+              <p className="text-[11px] text-gray-500">Miễn phí đổi size tận nhà nếu không vừa</p>
             </div>
+          </div>
 
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shrink-0">
-                <Trophy className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs font-black text-gray-900 uppercase">Bộ Sưu Tập Mới</p>
-                <p className="text-[11px] text-gray-500">{tfTotal + fgTotal} mẫu cập nhật 2026</p>
-              </div>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
+              <Flame className="w-5 h-5" />
             </div>
-
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
-                <Flame className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs font-black text-gray-900 uppercase">Freeship Toàn Quốc</p>
-                <p className="text-[11px] text-gray-500">Tặng kèm vớ đá bóng</p>
-              </div>
+            <div>
+              <p className="text-xs font-black text-gray-900 uppercase">Tặng Quà Đơn Hàng</p>
+              <p className="text-[11px] text-gray-500">Tặng vớ chống trượt + túi rút Nike</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. 2-CATEGORY PROMINENT SELECTION: SÂN CỎ NHÂN TẠO (TF) VS SÂN CỎ TỰ NHIÊN (FG / MG) */}
+      {/* 3. BIỂU TƯỢNG CR7 HOÀNG KIM & BỘ SƯU TẬP HUYỀN THOẠI */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Card 1: Sân cỏ nhân tạo TF */}
-          <div className="relative rounded-3xl overflow-hidden border-2 border-gray-200 hover:border-pink-500 p-6 sm:p-8 bg-gradient-to-br from-pink-50/50 via-white to-pink-50/30 transition duration-300 shadow-sm hover:shadow-xl group flex flex-col justify-between space-y-6">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="px-3 py-1 rounded-full bg-pink-100 text-pink-700 font-black text-[10px] uppercase tracking-wider">
-                  PHỔ BIẾN SỐ 1 VIỆT NAM
-                </span>
-                <span className="font-mono text-xs font-bold text-gray-500">
-                  {tfTotal} Mẫu Giày Sẵn Hàng
-                </span>
-              </div>
-              <h3 className="text-2xl sm:text-3xl font-black text-gray-950 uppercase tracking-tight flex items-center gap-2">
-                <span>🏟️ SÂN CỎ NHÂN TẠO (TF)</span>
-              </h3>
-              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-medium">
-                Đế đinh dăm cao su đúc nguyên khối chống trơn trượt trên sân cỏ nhân tạo 5-7 người. Tích hợp đệm Air Zoom / React bảo vệ tối đa đầu gối và mắt cá chân.
-              </p>
-              <ul className="text-xs text-gray-700 space-y-1.5 pt-1">
-                <li className="flex items-center gap-2">✓ Đinh dăm TF bám sân cao su không đau mỏi bàn chân</li>
-                <li className="flex items-center gap-2">✓ Đầy đủ Vapor 16, Vapor 17, Tiempo và Phantom mới nhất</li>
-                <li className="flex items-center gap-2">✓ Giá ưu đãi từ 1.390.000đ đến 3.650.000đ</li>
-              </ul>
-            </div>
-
-            <Link
-              href="/products?ground=TF"
-              className="w-full py-4 px-6 rounded-2xl bg-black hover:bg-pink-600 text-white font-black text-xs uppercase tracking-wider transition shadow-md flex items-center justify-center gap-2 group-hover:scale-[1.02]"
-            >
-              <span>Vào Xem Giày Sân Cỏ Nhân Tạo (TF) ({tfTotal} mẫu)</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          {/* Card 2: Sân cỏ tự nhiên FG / MG */}
-          <div className="relative rounded-3xl overflow-hidden border-2 border-emerald-300 hover:border-emerald-600 p-6 sm:p-8 bg-gradient-to-br from-emerald-50/50 via-white to-emerald-50/30 transition duration-300 shadow-sm hover:shadow-xl group flex flex-col justify-between space-y-6">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-black text-[10px] uppercase tracking-wider">
-                  THI ĐẤU CHUYÊN NGHIỆP 11 NGƯỜI
-                </span>
-                <span className="font-mono text-xs font-bold text-gray-500">
-                  {fgTotal} Mẫu Giày Sẵn Hàng
-                </span>
-              </div>
-              <h3 className="text-2xl sm:text-3xl font-black text-gray-950 uppercase tracking-tight flex items-center gap-2">
-                <span>🌱 SÂN CỎ TỰ NHIÊN (FG / MG)</span>
-              </h3>
-              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-medium">
-                Đế đinh tán cao FG, MG, AG cắm sâu vào mặt cỏ thật, bứt tốc và hãm phanh tức thì. Đầy đủ các phân khúc Elite, Pro, Academy vinh danh Mbappé, Vini Jr và Haaland.
-              </p>
-              <ul className="text-xs text-gray-700 space-y-1.5 pt-1">
-                <li className="flex items-center gap-2">✓ Đinh tán FG, MG, AG bứt tốc siêu hạng trên sân cỏ thật</li>
-                <li className="flex items-center gap-2">✓ Phân khúc Elite &amp; Pro thi đấu V-League, World Cup</li>
-                <li className="flex items-center gap-2">✓ Giá khuyến mãi từ 2.150.000đ đến 5.790.000đ</li>
-              </ul>
-            </div>
-
-            <Link
-              href="/products?ground=FG"
-              className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-900 to-black hover:from-emerald-700 hover:to-emerald-950 text-white font-black text-xs uppercase tracking-wider transition shadow-md flex items-center justify-center gap-2 group-hover:scale-[1.02]"
-            >
-              <span>Vào Xem Giày Sân Cỏ Tự Nhiên (FG) ({fgTotal} mẫu)</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. BIỂU TƯỢNG NIKE FOOTBALL - CR7 GOLDEN EMBLEM */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center justify-center">
-          <div className="relative rounded-3xl overflow-hidden border-2 border-amber-300 shadow-2xl bg-black aspect-[3/4] w-full max-w-sm sm:max-w-md group hover:border-amber-400 hover:shadow-amber-200/50 transition-all duration-500">
+        <div className="p-6 sm:p-8 rounded-3xl bg-white border border-gray-200 shadow-2xs flex flex-col md:flex-row items-center gap-8 justify-between">
+          <div className="relative rounded-2xl overflow-hidden border-2 border-amber-300 shadow-lg bg-black aspect-[3/4] w-48 sm:w-56 shrink-0 group">
             <Image
               src="/images/banners/cr7_intro_showcase.jpg"
               alt="Biểu tượng Nike Football - Cristiano Ronaldo CR7"
               fill
-              className="object-cover group-hover:scale-[1.02] transition-transform duration-700"
+              className="object-cover group-hover:scale-105 transition-transform duration-500"
             />
           </div>
-        </div>
-      </section>
 
-      {/* 4. PROMO CALLOUT BANNER with 2 direct options */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-pink-50 via-rose-50 to-pink-100 border border-pink-200/80 p-6 sm:p-10 shadow-xs">
-          <div className="relative z-10 max-w-2xl space-y-3">
-            <span className="px-3 py-1 rounded-full bg-pink-600 text-white text-[11px] font-extrabold uppercase tracking-wider">
-              ƯU ĐÃI ĐẶC BIỆT THÀNH VIÊN
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-black text-gray-950 uppercase leading-snug">
-              TẶNG NGAY VỚ CHỐNG TRƯỢT &amp; TÚI RÚT NIKE CHO MỌI ĐƠN HÀNG
-            </h3>
-            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-medium">
-              Áp dụng cho tất cả đơn hàng giày bóng đá Nike Mercurial, Phantom và Tiempo. Đầy đủ size từ 38 đến 44, bảo hành 12 tháng chính hãng.
+          <div className="flex-1 space-y-4 text-center md:text-left">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black uppercase tracking-wider">
+              <Trophy className="w-3.5 h-3.5 text-amber-700" />
+              <span>Biểu Tượng Nghệ Thuật CR7 Hoàng Kim</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-gray-950 uppercase tracking-tight">
+              Tinh Thần Bất Diệt Của Huyền Thoại
+            </h2>
+            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-medium max-w-2xl">
+              Cảm hứng từ những bước chạy không ngừng nghỉ của Cristiano Ronaldo. Chúng tôi tuyển chọn 69 mẫu giày Nike Mercurial, Phantom và Tiempo chính hãng đỉnh cao nhất để đồng hành cùng từng pha bứt tốc và bàn thắng của bạn trên sân cỏ.
             </p>
-            <div className="pt-2 flex flex-wrap gap-3">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1">
               <Link
                 href="/products?ground=TF"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-pink-600 hover:bg-black text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition shadow-xs"
+                className="px-5 py-2.5 rounded-xl bg-pink-600 hover:bg-black text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5"
               >
-                <span>Xem Giày Cỏ Nhân Tạo (TF)</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Xem Giày Cỏ Nhân Tạo TF ({tfTotal} mẫu)</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
                 href="/products?ground=FG"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-700 hover:bg-black text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition shadow-xs"
+                className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-black text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5"
               >
-                <span>Xem Giày Cỏ Tự Nhiên (FG)</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Xem Giày Cỏ Tự Nhiên FG ({fgTotal} mẫu)</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>

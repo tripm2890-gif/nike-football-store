@@ -2,10 +2,23 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { Product, ProductCategory } from '@/types';
 import { ProductCard } from '@/components/ProductCard';
 import { CATEGORY_NAMES, CATEGORY_DESCRIPTIONS, STANDARD_SIZES } from '@/data/products';
-import { Filter, SlidersHorizontal, RotateCcw, Search, ChevronRight, ChevronDown } from 'lucide-react';
+import {
+  Filter,
+  SlidersHorizontal,
+  RotateCcw,
+  Search,
+  ChevronRight,
+  ShieldCheck,
+  PackageCheck,
+  PhoneCall,
+  X,
+  Sparkles,
+  Check
+} from 'lucide-react';
 
 interface ProductsCatalogProps {
   initialProducts: Product[];
@@ -37,21 +50,22 @@ export const ProductsCatalog: React.FC<ProductsCatalogProps> = ({ initialProduct
     if (s !== null) setSearch(s);
   }, [searchParams]);
 
-  // Categories list
-  const categoriesList: { id: ProductCategory; label: string }[] = [
-    { id: 'all', label: 'Tất cả sản phẩm' },
-    { id: 'tf', label: '🏟️ Sân cỏ nhân tạo (TF)' },
-    { id: 'fg', label: '🌱 Sân cỏ tự nhiên (FG)' },
-    { id: 'mercurial', label: 'Nike Mercurial' },
-    { id: 'tiempo', label: 'Nike Tiempo' },
-    { id: 'phantom', label: 'Nike Phantom' },
+  // Categories list (Dòng giày)
+  const silosList: { id: ProductCategory; label: string; tag: string }[] = [
+    { id: 'all', label: 'Tất cả dòng giày', tag: 'Full Silos' },
+    { id: 'mercurial', label: 'Mercurial Vapor', tag: 'Tốc độ' },
+    { id: 'tiempo', label: 'Nike Tiempo', tag: 'Cảm giác bóng' },
+    { id: 'phantom', label: 'Nike Phantom', tag: 'Kiểm soát' },
   ];
+
+  const tfCount = initialProducts.filter((p) => p.ground_type === 'TF' || p.category === 'tf').length;
+  const fgCount = initialProducts.filter((p) => p.ground_type === 'FG' || p.category === 'fg').length;
 
   // Filtering & Sorting
   const filteredProducts = useMemo(() => {
     let result = [...initialProducts];
 
-    // Category
+    // Category / Silo
     if (selectedCategory !== 'all') {
       if (selectedCategory === 'tf') {
         result = result.filter((p) => p.ground_type === 'TF' || p.category === 'tf');
@@ -139,294 +153,452 @@ export const ProductsCatalog: React.FC<ProductsCatalogProps> = ({ initialProduct
     setVisibleCount((prev) => prev + 12);
   };
 
+  const activeFilterCount = (groundType !== 'all' ? 1 : 0) +
+    (selectedCategory !== 'all' ? 1 : 0) +
+    (selectedSize !== null ? 1 : 0) +
+    (priceRange !== 'all' ? 1 : 0) +
+    (search.trim() ? 1 : 0);
+
   const displayedList = filteredProducts.slice(0, visibleCount);
   const hasMore = visibleCount < filteredProducts.length;
 
-  const tfCount = initialProducts.filter((p) => p.ground_type === 'TF' || p.category === 'tf').length;
-  const fgCount = initialProducts.filter((p) => p.ground_type === 'FG' || p.category === 'fg').length;
+  // Title description logic
+  const isTFActive = groundType === 'TF' || selectedCategory === 'tf';
+  const isFGActive = groundType === 'FG' || selectedCategory === 'fg';
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 bg-white">
-      {/* Category Header Banner with Soft Pastel Pink Gradient */}
-      <div className="mb-8 bg-gradient-to-r from-[#FFF5F8] via-[#FFF0F4] to-[#FCE7F3]/70 border border-pink-100 rounded-3xl p-6 sm:p-10 relative overflow-hidden">
-        <div className="max-w-3xl relative z-10">
-          <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
-            <span>Trang chủ</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-pink-600 font-bold">{CATEGORY_NAMES[selectedCategory] || 'Danh Mục Giày'}</span>
-          </div>
-          <h1 className="text-2xl sm:text-4xl font-black text-gray-950 uppercase tracking-tight font-sans">
-            {groundType === 'TF' || selectedCategory === 'tf'
-              ? '🏟️ GIÀY BÓNG ĐÁ SÂN CỎ NHÂN TẠO (TF)'
-              : groundType === 'FG' || selectedCategory === 'fg'
-              ? '🌱 GIÀY BÓNG ĐÁ SÂN CỎ TỰ NHIÊN (FG / MG)'
-              : CATEGORY_NAMES[selectedCategory] || 'Tất Cả Giày Bóng Đá'}
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed">
-            {groundType === 'TF' || selectedCategory === 'tf'
-              ? 'Hệ thống đinh dăm cao su bám sân 5-7 người, đệm Air Zoom chống chấn thương, bảo vệ đầu gối và mắt cá chân.'
-              : groundType === 'FG' || selectedCategory === 'fg'
-              ? 'Hệ thống đinh tán cao FG, MG, AG bứt tốc siêu hạng trên sân cỏ tự nhiên 11 người và cỏ dày chuẩn quốc tế.'
-              : CATEGORY_DESCRIPTIONS[selectedCategory] || 'Bộ sưu tập giày bóng đá Nike chính hãng cao cấp.'}
-          </p>
-        </div>
-      </div>
-
-      {/* 2-CATEGORY PROMINENT SWITCHER: SÂN CỎ NHÂN TẠO (TF) & SÂN CỎ TỰ NHIÊN (FG) */}
-      <div className="mb-8 p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-pink-50/50 via-white to-pink-50/50 border border-pink-200/90 shadow-sm space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-2 border-b border-pink-100">
-          <div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-pink-600 block">
-              PHÂN LOẠI MẶT SÂN CHÍNH THỨC
-            </span>
-            <h2 className="text-base sm:text-lg font-black text-gray-950 uppercase">
-              Chọn Giày Theo Mặt Sân Thi Đấu Của Bạn
-            </h2>
-          </div>
-          <div className="flex items-center gap-2">
-            {(groundType !== 'all' || selectedCategory !== 'all') && (
-              <button
-                type="button"
-                onClick={() => {
-                  setGroundType('all');
-                  setSelectedCategory('all');
-                }}
-                className="text-xs font-bold text-pink-600 hover:text-black underline cursor-pointer"
-              >
-                Xem tất cả ({initialProducts.length})
-              </button>
-            )}
-          </div>
+  // Sidebar Filter Content (Shared between desktop sidebar & mobile drawer)
+  const FilterSidebarContent = (
+    <div className="space-y-6">
+      {/* 1. MẶT SÂN THI ĐẤU (QUAN TRỌNG NHẤT - ĐẶT NẰM MỘT BÊN ĐỂ KHÁCH DỄ LỰA CHỌN) */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-black text-gray-950 uppercase tracking-wider flex items-center gap-1.5">
+            <span>🏟️ Mặt Sân Thi Đấu</span>
+          </label>
+          {(isTFActive || isFGActive) && (
+            <button
+              onClick={() => {
+                setGroundType('all');
+                if (selectedCategory === 'tf' || selectedCategory === 'fg') setSelectedCategory('all');
+              }}
+              className="text-[11px] font-bold text-pink-600 hover:underline"
+            >
+              Tất cả
+            </button>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {/* Mục 1: Sân cỏ nhân tạo TF */}
+        <div className="space-y-2">
+          {/* Nút 1: Sân cỏ nhân tạo TF */}
           <button
             type="button"
             onClick={() => {
-              if (groundType === 'TF' || selectedCategory === 'tf') {
+              if (isTFActive) {
                 setGroundType('all');
-                setSelectedCategory('all');
+                if (selectedCategory === 'tf') setSelectedCategory('all');
               } else {
                 setGroundType('TF');
-                setSelectedCategory('all');
+                if (selectedCategory === 'fg') setSelectedCategory('all');
               }
             }}
-            className={`p-4 sm:p-5 rounded-2xl border text-left transition duration-300 cursor-pointer flex items-center justify-between gap-3 ${
-              groundType === 'TF' || selectedCategory === 'tf'
-                ? 'bg-black text-white border-black ring-4 ring-pink-200 shadow-md scale-[1.01]'
-                : 'bg-white hover:bg-pink-50/40 text-gray-900 border-gray-200 hover:border-pink-300'
+            className={`w-full p-3 rounded-xl border text-left transition duration-200 cursor-pointer flex items-center justify-between gap-2 shadow-2xs ${
+              isTFActive
+                ? 'bg-gradient-to-r from-pink-600 to-rose-600 text-white border-pink-600 shadow-xs'
+                : 'bg-white hover:bg-pink-50/50 text-gray-900 border-gray-200 hover:border-pink-300'
             }`}
           >
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xl">🏟️</span>
-                <span className="font-black text-sm sm:text-base uppercase tracking-tight">SÂN CỎ NHÂN TẠO (TF)</span>
-                <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-black ${
-                  groundType === 'TF' || selectedCategory === 'tf' ? 'bg-pink-600 text-white' : 'bg-pink-100 text-pink-700'
-                }`}>
-                  {tfCount} Mẫu Giày
+            <div className="flex items-center gap-2">
+              <span className="text-lg">🏟️</span>
+              <div>
+                <span className="font-extrabold text-xs uppercase block">Cỏ Nhân Tạo (TF)</span>
+                <span className={`text-[10px] ${isTFActive ? 'text-pink-100' : 'text-gray-500'}`}>
+                  Đinh dăm sân 5-7 người
                 </span>
               </div>
-              <p className={`text-xs leading-relaxed ${groundType === 'TF' || selectedCategory === 'tf' ? 'text-gray-300' : 'text-gray-500'}`}>
-                Đế đinh dăm cao su bám sân 5-7 người, đệm Zoom êm ái, bảo vệ khớp gối &amp; cổ chân
-              </p>
             </div>
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 border text-xs font-bold ${
-              groundType === 'TF' || selectedCategory === 'tf' ? 'bg-pink-600 border-pink-500 text-white' : 'border-gray-300 text-transparent'
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+              isTFActive ? 'bg-white/20 text-white' : 'bg-pink-100 text-pink-700'
             }`}>
-              ✓
-            </div>
+              {tfCount}
+            </span>
           </button>
 
-          {/* Mục 2: Sân cỏ tự nhiên FG / MG */}
+          {/* Nút 2: Sân cỏ tự nhiên FG */}
           <button
             type="button"
             onClick={() => {
-              if (groundType === 'FG' || selectedCategory === 'fg') {
+              if (isFGActive) {
                 setGroundType('all');
-                setSelectedCategory('all');
+                if (selectedCategory === 'fg') setSelectedCategory('all');
               } else {
                 setGroundType('FG');
-                setSelectedCategory('all');
+                if (selectedCategory === 'tf') setSelectedCategory('all');
               }
             }}
-            className={`p-4 sm:p-5 rounded-2xl border text-left transition duration-300 cursor-pointer flex items-center justify-between gap-3 ${
-              groundType === 'FG' || selectedCategory === 'fg'
-                ? 'bg-gradient-to-r from-emerald-950 to-black text-white border-emerald-500 ring-4 ring-emerald-200 shadow-md scale-[1.01]'
-                : 'bg-white hover:bg-emerald-50/40 text-gray-900 border-gray-200 hover:border-emerald-300'
+            className={`w-full p-3 rounded-xl border text-left transition duration-200 cursor-pointer flex items-center justify-between gap-2 shadow-2xs ${
+              isFGActive
+                ? 'bg-gradient-to-r from-emerald-700 to-teal-800 text-white border-emerald-700 shadow-xs'
+                : 'bg-white hover:bg-emerald-50/50 text-gray-900 border-gray-200 hover:border-emerald-300'
             }`}
           >
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xl">🌱</span>
-                <span className="font-black text-sm sm:text-base uppercase tracking-tight">SÂN CỎ TỰ NHIÊN (FG / MG)</span>
-                <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-black ${
-                  groundType === 'FG' || selectedCategory === 'fg' ? 'bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-800'
-                }`}>
-                  {fgCount} Mẫu Giày
+            <div className="flex items-center gap-2">
+              <span className="text-lg">🌱</span>
+              <div>
+                <span className="font-extrabold text-xs uppercase block">Cỏ Tự Nhiên (FG)</span>
+                <span className={`text-[10px] ${isFGActive ? 'text-emerald-100' : 'text-gray-500'}`}>
+                  Đinh tán sân 11 người
                 </span>
               </div>
-              <p className={`text-xs leading-relaxed ${groundType === 'FG' || selectedCategory === 'fg' ? 'text-gray-300' : 'text-gray-500'}`}>
-                Đế đinh tán cao FG, MG, AG bứt tốc siêu hạng trên sân cỏ thật 11 người và cỏ dày
-              </p>
             </div>
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 border text-xs font-bold ${
-              groundType === 'FG' || selectedCategory === 'fg' ? 'bg-emerald-500 border-emerald-400 text-white' : 'border-gray-300 text-transparent'
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+              isFGActive ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'
             }`}>
-              ✓
-            </div>
+              {fgCount}
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Category Quick Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-6 scrollbar-none">
-        {categoriesList.map((cat) => (
-          <button
-            key={cat.id}
-            onClick={() => setSelectedCategory(cat.id)}
-            className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer shadow-2xs ${
-              selectedCategory === cat.id
-                ? 'bg-black text-white shadow-xs'
-                : 'bg-gray-100 hover:bg-pink-50 text-gray-700 hover:text-pink-600 border border-gray-200'
-            }`}
-          >
-            {cat.label}
-          </button>
-        ))}
+      {/* 2. DÒNG GIÀY (SILO) */}
+      <div className="space-y-2 pt-3 border-t border-gray-100">
+        <label className="text-xs font-black text-gray-950 uppercase tracking-wider block">
+          ⚡ Dòng Giày Nike
+        </label>
+        <div className="space-y-1.5">
+          {silosList.map((silo) => (
+            <button
+              key={silo.id}
+              onClick={() => setSelectedCategory(silo.id)}
+              className={`w-full px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-between cursor-pointer ${
+                selectedCategory === silo.id
+                  ? 'bg-black text-white'
+                  : 'bg-gray-50 hover:bg-gray-100 text-gray-700'
+              }`}
+            >
+              <span>{silo.label}</span>
+              <span className={`text-[10px] font-normal ${selectedCategory === silo.id ? 'text-gray-300' : 'text-gray-400'}`}>
+                {silo.tag}
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Filter Bar & Controls */}
-      <div className="bg-white border border-gray-200 rounded-2xl p-4 mb-6 shadow-2xs space-y-4">
-        {/* Search & Sort row */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="relative w-full sm:w-80">
-            <input
-              type="text"
-              placeholder="Tìm theo tên giày hoặc mã sản phẩm..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2 pl-9 pr-3 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-pink-500"
+      {/* 3. CHỌN SIZE (EU) */}
+      <div className="space-y-2 pt-3 border-t border-gray-100">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-black text-gray-950 uppercase tracking-wider block">
+            👟 Size Giày (EU)
+          </label>
+          {selectedSize && (
+            <button onClick={() => setSelectedSize(null)} className="text-[11px] font-bold text-pink-600 hover:underline">
+              Xóa size
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-4 gap-1.5">
+          {STANDARD_SIZES.map((sz) => (
+            <button
+              key={sz}
+              onClick={() => setSelectedSize(selectedSize === sz ? null : sz)}
+              className={`py-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center border ${
+                selectedSize === sz
+                  ? 'bg-pink-600 text-white border-pink-600 shadow-xs'
+                  : 'bg-white hover:bg-pink-50 text-gray-800 border-gray-200 hover:border-pink-300'
+              }`}
+            >
+              {sz}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 4. MỨC GIÁ */}
+      <div className="space-y-2 pt-3 border-t border-gray-100">
+        <label className="text-xs font-black text-gray-950 uppercase tracking-wider block">
+          💰 Khoảng Giá
+        </label>
+        <div className="space-y-1.5">
+          {[
+            { id: 'all', label: 'Tất cả mức giá' },
+            { id: 'under-3m', label: 'Dưới 3.000.000 đ' },
+            { id: '3m-6m', label: 'Từ 3.000.000 đ - 6.000.000 đ' },
+            { id: 'above-6m', label: 'Trên 6.000.000 đ' },
+          ].map((pr) => (
+            <button
+              key={pr.id}
+              onClick={() => setPriceRange(pr.id)}
+              className={`w-full px-3 py-2 rounded-xl text-xs font-medium transition text-left cursor-pointer flex items-center justify-between ${
+                priceRange === pr.id
+                  ? 'bg-gray-900 text-white font-bold'
+                  : 'bg-gray-50 hover:bg-gray-100 text-gray-700'
+              }`}
+            >
+              <span>{pr.label}</span>
+              {priceRange === pr.id && <Check className="w-3.5 h-3.5 text-pink-400" />}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 5. KHỐI CAM KẾT CỬA HÀNG THỰC TẾ (REAL STORE TRUST CARD) */}
+      <div className="p-4 rounded-2xl bg-gradient-to-br from-pink-50/60 to-white border border-pink-200/80 space-y-2.5">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-pink-600 shrink-0" />
+          <span className="text-xs font-black text-gray-950 uppercase">Cam Kết Cửa Hàng</span>
+        </div>
+        <ul className="text-[11px] text-gray-600 space-y-1.5">
+          <li className="flex items-start gap-1.5">
+            <span className="text-pink-600 font-bold">✓</span>
+            <span>100% Chính hãng, đền x10 nếu giả</span>
+          </li>
+          <li className="flex items-start gap-1.5">
+            <span className="text-pink-600 font-bold">✓</span>
+            <span>Khách được thử chân trước khi trả tiền</span>
+          </li>
+          <li className="flex items-start gap-1.5">
+            <span className="text-pink-600 font-bold">✓</span>
+            <span>Đổi size miễn phí trong 7 ngày</span>
+          </li>
+        </ul>
+        <div className="pt-2 border-t border-pink-100 text-[11px] text-gray-700 flex items-center gap-1.5">
+          <PhoneCall className="w-3 h-3 text-pink-600 shrink-0" />
+          <span>Hotline: <strong className="text-pink-600">098.289.xxxx</strong></span>
+        </div>
+      </div>
+
+      {/* Nút đặt lại bộ lọc */}
+      {activeFilterCount > 0 && (
+        <button
+          onClick={resetFilters}
+          className="w-full py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-pink-100 text-gray-700 hover:text-pink-700 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Đặt lại tất cả bộ lọc</span>
+        </button>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 bg-white">
+      {/* Breadcrumb & Dynamic Header */}
+      <div className="mb-6 pb-4 border-b border-gray-100">
+        <div className="flex items-center gap-2 text-xs text-gray-500 mb-1.5">
+          <Link href="/" className="hover:text-pink-600 transition">Trang chủ</Link>
+          <ChevronRight className="w-3.5 h-3.5" />
+          <span className="text-gray-900 font-bold">
+            {isTFActive
+              ? 'Giày Sân Cỏ Nhân Tạo (TF)'
+              : isFGActive
+              ? 'Giày Sân Cỏ Tự Nhiên (FG)'
+              : 'Tất Cả Giày Nike Football'}
+          </span>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-black text-gray-950 uppercase tracking-tight font-sans">
+              {isTFActive
+                ? '🏟️ GIÀY BÓNG ĐÁ SÂN CỎ NHÂN TẠO (TF)'
+                : isFGActive
+                ? '🌱 GIÀY BÓNG ĐÁ SÂN CỎ TỰ NHIÊN (FG / MG)'
+                : CATEGORY_NAMES[selectedCategory] || 'Tất Cả Giày Bóng Đá Nike'}
+            </h1>
+            <p className="text-xs text-gray-500 mt-1">
+              {isTFActive
+                ? 'Đế đinh dăm cao su đúc chống trơn trượt sân 5-7 người, đệm Air Zoom bảo vệ đầu gối.'
+                : isFGActive
+                ? 'Đế đinh tán bứt tốc siêu hạng trên sân cỏ thật 11 người chuẩn thi đấu quốc tế.'
+                : 'Tuyển tập giày đá bóng Nike Mercurial, Tiempo, Phantom chính hãng.'}
+            </p>
+          </div>
+
+          {/* Mobile Filter Toggle Button */}
+          <div className="lg:hidden flex items-center gap-2">
+            <button
+              onClick={() => setIsMobileFilterOpen(true)}
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-black text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+              <span>Mặt Sân &amp; Bộ Lọc ({activeFilterCount})</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main 2-Column Split: LEFT SIDEBAR ("CÁC MỤC NẰM MỘT BÊN") | RIGHT PRODUCTS GRID */}
+      <div className="flex flex-col lg:flex-row gap-8 items-start">
+        
+        {/* CỘT TRÁI (DESKTOP SIDEBAR - NẰM MỘT BÊN DỄ CHỌN) */}
+        <aside className="hidden lg:block w-72 shrink-0 sticky top-24 bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
+          {FilterSidebarContent}
+        </aside>
+
+        {/* MOBILE SLIDE-OVER DRAWER FOR SIDEBAR FILTERS */}
+        {isMobileFilterOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            {/* Backdrop */}
+            <div
+              className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+              onClick={() => setIsMobileFilterOpen(false)}
             />
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-          </div>
-
-          <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-            <div className="text-xs text-gray-500 font-medium">
-              Tìm thấy <strong className="text-pink-600 font-bold">{filteredProducts.length}</strong> sản phẩm
-            </div>
-
-            <div className="flex items-center gap-2 text-xs">
-              <span className="text-gray-500">Sắp xếp:</span>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-pink-500 cursor-pointer font-medium"
+            {/* Drawer */}
+            <div className="relative ml-auto w-full max-w-xs bg-white h-full shadow-2xl p-6 overflow-y-auto space-y-6">
+              <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+                <span className="text-sm font-black text-gray-950 uppercase">Mặt Sân &amp; Bộ Lọc</span>
+                <button
+                  onClick={() => setIsMobileFilterOpen(false)}
+                  className="p-1 rounded-lg text-gray-400 hover:text-gray-900"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              {FilterSidebarContent}
+              <button
+                onClick={() => setIsMobileFilterOpen(false)}
+                className="w-full py-3 rounded-xl bg-pink-600 text-white font-bold text-xs uppercase"
               >
-                <option value="featured">Nổi bật nhất</option>
-                <option value="price-asc">Giá: Thấp đến Cao</option>
-                <option value="price-desc">Giá: Cao đến Thấp</option>
-                <option value="discount">Khuyến mãi nhiều nhất</option>
-              </select>
+                Xem {filteredProducts.length} sản phẩm
+              </button>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Filter Pills row: Price & Ground Type & Size */}
-        <div className="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-4 text-xs">
-          {/* Price Filters */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-bold text-gray-700">Mức giá:</span>
-            {[
-              { id: 'all', label: 'Tất cả' },
-              { id: 'under-3m', label: '< 3 Triệu' },
-              { id: '3m-6m', label: '3 - 6 Triệu' },
-              { id: 'above-6m', label: '> 6 Triệu' },
-            ].map((p) => (
-              <button
-                key={p.id}
-                onClick={() => setPriceRange(p.id)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  priceRange === p.id
-                    ? 'bg-pink-600 text-white font-bold'
-                    : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
+        {/* CỘT PHẢI: KHU VỰC HIỂN THỊ SẢN PHẨM & THANH ĐIỀU HƯỚNG */}
+        <main className="flex-1 min-w-0 space-y-5">
+          {/* Top Control Bar: Search & Sort */}
+          <div className="bg-gray-50/80 border border-gray-200/90 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
+            {/* Search Input */}
+            <div className="relative w-full sm:w-72">
+              <input
+                type="text"
+                placeholder="Tìm tên giày hoặc mã sản phẩm..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full bg-white border border-gray-200 rounded-xl py-2 pl-9 pr-3 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-pink-500 shadow-2xs"
+              />
+              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+              {search && (
+                <button
+                  onClick={() => setSearch('')}
+                  className="absolute right-2.5 top-2.5 text-gray-400 hover:text-gray-600"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Results Count & Sort Dropdown */}
+            <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto text-xs">
+              <span className="text-gray-500 font-medium">
+                Tìm thấy <strong className="text-pink-600 font-bold">{filteredProducts.length}</strong> mẫu
+              </span>
+
+              <div className="flex items-center gap-1.5">
+                <span className="text-gray-500 font-medium hidden sm:inline">Sắp xếp:</span>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="bg-white border border-gray-200 rounded-xl px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-pink-500 cursor-pointer font-medium shadow-2xs"
+                >
+                  <option value="featured">Nổi bật nhất</option>
+                  <option value="price-asc">Giá: Thấp đến Cao</option>
+                  <option value="price-desc">Giá: Cao đến Thấp</option>
+                  <option value="discount">Khuyến mãi nhiều nhất</option>
+                </select>
+              </div>
+            </div>
           </div>
 
-          {/* Size Filter Pills */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="font-bold text-gray-700">Size còn hàng:</span>
-            {STANDARD_SIZES.map((sz) => (
-              <button
-                key={sz}
-                onClick={() => setSelectedSize(selectedSize === sz ? null : sz)}
-                className={`w-7 h-7 rounded-lg text-[10px] font-bold transition cursor-pointer flex items-center justify-center ${
-                  selectedSize === sz
-                    ? 'bg-pink-600 text-white shadow-2xs font-black'
-                    : 'bg-gray-100 hover:bg-pink-50 text-gray-700 hover:text-pink-600'
-                }`}
-              >
-                {sz}
-              </button>
-            ))}
-            {(selectedSize || priceRange !== 'all' || groundType !== 'all' || search) && (
+          {/* Active Filter Badges */}
+          {activeFilterCount > 0 && (
+            <div className="flex items-center gap-2 flex-wrap text-xs">
+              <span className="text-gray-400 font-semibold text-[11px]">Đang lọc:</span>
+              {groundType !== 'all' && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-pink-50 text-pink-700 border border-pink-200 font-bold text-[11px]">
+                  <span>{groundType === 'TF' ? 'Sân cỏ nhân tạo (TF)' : 'Sân cỏ tự nhiên (FG)'}</span>
+                  <button onClick={() => setGroundType('all')} className="hover:text-black">
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+              {selectedCategory !== 'all' && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-800 border border-gray-200 font-bold text-[11px]">
+                  <span>{CATEGORY_NAMES[selectedCategory] || selectedCategory}</span>
+                  <button onClick={() => setSelectedCategory('all')} className="hover:text-black">
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+              {selectedSize && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-pink-50 text-pink-700 border border-pink-200 font-bold text-[11px]">
+                  <span>Size {selectedSize}</span>
+                  <button onClick={() => setSelectedSize(null)} className="hover:text-black">
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+              {priceRange !== 'all' && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-800 border border-gray-200 font-bold text-[11px]">
+                  <span>
+                    {priceRange === 'under-3m' ? '< 3 Triệu' : priceRange === '3m-6m' ? '3 - 6 Triệu' : '> 6 Triệu'}
+                  </span>
+                  <button onClick={() => setPriceRange('all')} className="hover:text-black">
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
               <button
                 onClick={resetFilters}
-                className="text-[11px] text-pink-600 hover:underline flex items-center gap-1 ml-2 font-semibold"
+                className="text-[11px] text-pink-600 hover:text-black underline font-bold ml-1 cursor-pointer"
               >
-                <RotateCcw className="w-3 h-3" />
-                <span>Đặt lại</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Product Grid: 2 per row on Mobile, 4-6 on Desktop! */}
-      {filteredProducts.length === 0 ? (
-        <div className="p-16 rounded-3xl bg-gray-50 border border-gray-200 text-center space-y-4">
-          <div className="w-16 h-16 rounded-full bg-pink-50 flex items-center justify-center mx-auto text-pink-400">
-            <Search className="w-8 h-8" />
-          </div>
-          <h3 className="text-lg font-bold text-gray-900">Không tìm thấy mẫu giày nào phù hợp</h3>
-          <p className="text-xs text-gray-500 max-w-sm mx-auto">
-            Hãy thử điều chỉnh bộ lọc mức giá, kích cỡ hoặc từ khóa tìm kiếm để khám phá thêm nhiều lựa chọn giày khác.
-          </p>
-          <button
-            onClick={resetFilters}
-            className="mt-2 px-6 py-2.5 bg-black hover:bg-pink-600 text-white text-xs font-bold rounded-xl transition cursor-pointer"
-          >
-            Xóa tất cả bộ lọc
-          </button>
-        </div>
-      ) : (
-        <>
-          {/* Responsive Product Grid: 2 cols on mobile, 3 on sm, 4 on md, 5 on lg, 6 on xl */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
-            {displayedList.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-
-          {/* Load More Button (Phân trang / Xem thêm sản phẩm) */}
-          {hasMore && (
-            <div className="mt-12 text-center">
-              <button
-                onClick={handleLoadMore}
-                className="px-8 py-3.5 bg-white hover:bg-pink-50 border-2 border-black hover:border-pink-600 text-black hover:text-pink-600 font-extrabold text-xs uppercase tracking-wider rounded-xl transition duration-300 shadow-sm cursor-pointer inline-flex items-center gap-2"
-              >
-                <span>Xem thêm sản phẩm ({filteredProducts.length - visibleCount} mẫu còn lại)</span>
-                <ChevronDown className="w-4 h-4" />
+                Xóa tất cả
               </button>
             </div>
           )}
-        </>
-      )}
+
+          {/* Product Grid: 3 cols on desktop, 2 cols on mobile */}
+          {displayedList.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
+              {displayedList.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16 px-4 bg-gray-50 rounded-3xl border border-dashed border-gray-300 space-y-3">
+              <span className="text-3xl">🔍</span>
+              <h3 className="text-base font-bold text-gray-900">Không tìm thấy sản phẩm phù hợp</h3>
+              <p className="text-xs text-gray-500 max-w-sm mx-auto">
+                Không có mẫu giày nào phù hợp với bộ lọc bạn đã chọn. Vui lòng thử chọn lại size hoặc đổi mức giá.
+              </p>
+              <button
+                onClick={resetFilters}
+                className="px-5 py-2 rounded-xl bg-black text-white text-xs font-bold hover:bg-pink-600 transition cursor-pointer shadow-xs"
+              >
+                Đặt lại tất cả bộ lọc
+              </button>
+            </div>
+          )}
+
+          {/* Load More Button */}
+          {hasMore && (
+            <div className="text-center pt-8">
+              <button
+                onClick={handleLoadMore}
+                className="px-8 py-3.5 rounded-2xl bg-black hover:bg-pink-600 text-white font-black text-xs uppercase tracking-wider transition shadow-md hover:shadow-lg cursor-pointer inline-flex items-center gap-2"
+              >
+                <span>Xem thêm {filteredProducts.length - visibleCount} sản phẩm nữa</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              <p className="text-[11px] text-gray-400 mt-2 font-medium">
+                Đang hiển thị {displayedList.length} trên tổng số {filteredProducts.length} mẫu giày
+              </p>
+            </div>
+          )}
+        </main>
+
+      </div>
     </div>
   );
 };
