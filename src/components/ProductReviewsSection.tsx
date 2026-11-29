@@ -387,15 +387,19 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
               {/* Admin Official Reply */}
               {rev.admin_reply && (
-                <div className="mt-3 p-3.5 rounded-xl bg-pink-50/60 border border-pink-100 text-xs text-gray-700 space-y-1">
+                <div className="mt-3 p-3.5 rounded-xl bg-pink-50/70 border border-pink-200 text-xs text-gray-800 space-y-1 shadow-2xs">
                   <div className="flex items-center gap-2 font-bold text-pink-700">
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>{rev.admin_reply.author}</span>
+                    <span>
+                      {rev.admin_reply.author.includes('Chủ')
+                        ? rev.admin_reply.author
+                        : `👑 ${rev.admin_reply.author} (Tri)`}
+                    </span>
                     <span className="text-[10px] text-gray-400 font-normal">
                       • {formatDate(rev.admin_reply.created_at)}
                     </span>
                   </div>
-                  <p className="text-gray-600 leading-relaxed pl-5">
+                  <p className="text-gray-700 leading-relaxed pl-5 font-normal">
                     {rev.admin_reply.reply}
                   </p>
                 </div>

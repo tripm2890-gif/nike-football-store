@@ -71,6 +71,45 @@ export const AiCustomerChat: React.FC = () => {
           // ignore
         }
       }
+
+      // Storage event listener for cross-tab sync
+      const handleStorage = (e: StorageEvent) => {
+        if (e.key === 'nike_chat_messages_' + sid && e.newValue) {
+          try {
+            const parsed = JSON.parse(e.newValue);
+            if (Array.isArray(parsed)) {
+              setMessages(parsed);
+              setUnreadCount((prev) => prev + 1);
+            }
+          } catch {}
+        }
+      };
+      window.addEventListener('storage', handleStorage);
+
+      // Periodic check for owner reply in same tab/session
+      const interval = setInterval(() => {
+        const curSid = sessionIdRef.current;
+        if (!curSid) return;
+        const currentSaved = localStorage.getItem('nike_chat_messages_' + curSid);
+        if (currentSaved) {
+          try {
+            const parsed = JSON.parse(currentSaved);
+            if (Array.isArray(parsed)) {
+              setMessages((prev) => {
+                if (parsed.length > prev.length) {
+                  return parsed;
+                }
+                return prev;
+              });
+            }
+          } catch {}
+        }
+      }, 2000);
+
+      return () => {
+        window.removeEventListener('storage', handleStorage);
+        clearInterval(interval);
+      };
     }
   }, []);
 
@@ -320,14 +359,27 @@ export const AiCustomerChat: React.FC = () => {
                     <Bot className="w-3.5 h-3.5" />
                   </div>
                 )}
+                {msg.sender === 'owner' && (
+                  <div className="w-7 h-7 rounded-xl bg-gradient-to-tr from-amber-500 to-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs text-xs font-bold">
+                    👑
+                  </div>
+                )}
 
                 <div
                   className={`max-w-[82%] rounded-2xl p-3 text-xs leading-relaxed whitespace-pre-wrap shadow-2xs ${
                     msg.sender === 'user'
                       ? 'bg-black text-white rounded-br-xs'
+                      : msg.sender === 'owner'
+                      ? 'bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100/90 text-gray-950 border-2 border-pink-400 rounded-bl-xs shadow-xs'
                       : 'bg-white text-gray-900 border border-gray-200/80 rounded-bl-xs'
                   }`}
                 >
+                  {msg.sender === 'owner' && (
+                    <div className="flex items-center gap-1.5 font-black text-[10px] text-pink-700 uppercase tracking-tight mb-1.5 pb-1 border-b border-pink-200/80">
+                      <Sparkles className="w-3 h-3 text-pink-600" />
+                      <span>👑 Phản hồi từ Chủ Cửa Hàng (Tri)</span>
+                    </div>
+                  )}
                   {msg.text}
                 </div>
               </div>

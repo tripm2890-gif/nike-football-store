@@ -17,9 +17,10 @@ import {
   saveReview,
   getChatInquiries,
   updateInquiryStatus,
-  deleteChatInquiry
+  deleteChatInquiry,
+  saveChatInquiry
 } from '@/lib/db';
-import { Product, Order, UserProfile, OrderStatus, Review, PaymentStatus, ChatInquiry } from '@/types';
+import { Product, Order, UserProfile, OrderStatus, Review, PaymentStatus, ChatInquiry, ChatMessage } from '@/types';
 import { formatPrice, formatDate } from '@/lib/utils';
 import { STANDARD_SIZES } from '@/data/products';
 import { SEVEN_STEPS_ADMIN } from './constants';
@@ -71,6 +72,7 @@ export const AdminDashboard: React.FC = () => {
   const [chatInquiries, setChatInquiries] = useState<ChatInquiry[]>([]);
   const [selectedInquiry, setSelectedInquiry] = useState<ChatInquiry | null>(null);
   const [inquiryNotes, setInquiryNotes] = useState('');
+  const [chatReplyInput, setChatReplyInput] = useState('');
   const [chatTopicFilter, setChatTopicFilter] = useState('all');
   const [chatSearchQuery, setChatSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
@@ -198,7 +200,7 @@ export const AdminDashboard: React.FC = () => {
     setReplyText('');
     const updatedRevs = await getAllReviews();
     setReviews(updatedRevs);
-    showToast('Đã gửi phản hồi chính thức từ NIKE FOOTBALL STORE!');
+    showToast('Đã gửi phản hồi từ Chủ Cửa Hàng (Tri)!');
   };
 
   const handleDeleteReview = async (reviewId: string) => {
@@ -232,6 +234,37 @@ export const AdminDashboard: React.FC = () => {
       if (selectedInquiry?.id === id) setSelectedInquiry(null);
       showToast('Đã xóa hội thoại khỏi hệ thống.');
     }
+  };
+
+  const handleSendOwnerChatMessage = async (inquiryId: string) => {
+    if (!chatReplyInput.trim() || !selectedInquiry) return;
+    const newMsg: ChatMessage = {
+      id: 'owner-msg-' + Date.now(),
+      sender: 'owner',
+      text: chatReplyInput.trim(),
+      timestamp: new Date().toISOString(),
+    };
+    const updatedMessages = [...selectedInquiry.messages, newMsg];
+    const updatedInquiry: ChatInquiry = {
+      ...selectedInquiry,
+      messages: updatedMessages,
+      last_message: newMsg.text,
+      status: 'owner_replied',
+      updated_at: new Date().toISOString(),
+    };
+
+    await saveChatInquiry(updatedInquiry);
+
+    // Sync to local session so the customer's chat widget can display in real time
+    if (typeof window !== 'undefined' && selectedInquiry.session_id) {
+      localStorage.setItem('nike_chat_messages_' + selectedInquiry.session_id, JSON.stringify(updatedMessages));
+    }
+
+    const allInqs = await getChatInquiries();
+    setChatInquiries(allInqs);
+    setSelectedInquiry(updatedInquiry);
+    setChatReplyInput('');
+    showToast('Đã gửi phản hồi từ Chủ Shop tới khách hàng!');
   };
 
   // PRODUCT HANDLERS
@@ -911,15 +944,27 @@ export const AdminDashboard: React.FC = () => {
                 )}
 
                 {/* Existing Reply or Reply Button */}
-                {rev.admin_reply ? (
+                {rev.admin_reply && replyingReviewId !== rev.id ? (
                   <div className="p-3.5 bg-pink-50/60 border border-pink-100 rounded-2xl text-xs space-y-1">
                     <div className="flex items-center justify-between text-pink-700 font-bold">
                       <span className="flex items-center gap-1.5">
-                        <Shield className="w-3.5 h-3.5" /> Phản hồi từ NIKE FOOTBALL STORE:
+                        <Shield className="w-3.5 h-3.5" /> {rev.admin_reply.author || '👑 Chủ Cửa Hàng (Tri) • NIKE FOOTBALL STORE'}:
                       </span>
-                      <span className="text-[10px] text-gray-400 font-normal">
-                        {formatDate(rev.admin_reply.created_at)}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] text-gray-400 font-normal">
+                          {formatDate(rev.admin_reply.created_at)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReplyingReviewId(rev.id);
+                            setReplyText(rev.admin_reply?.reply || '');
+                          }}
+                          className="text-[11px] text-pink-600 hover:text-pink-800 underline font-semibold cursor-pointer ml-1"
+                        >
+                          Sửa phản hồi
+                        </button>
+                      </div>
                     </div>
                     <p className="text-gray-700 pl-5">{rev.admin_reply.reply}</p>
                   </div>
@@ -938,14 +983,14 @@ export const AdminDashboard: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setReplyingReviewId(null)}
-                            className="px-3 py-1.5 text-xs text-gray-600 hover:text-black"
+                            className="px-3 py-1.5 text-xs text-gray-600 hover:text-black cursor-pointer"
                           >
                             Hủy
                           </button>
                           <button
                             type="button"
                             onClick={() => handleSendReply(rev.id)}
-                            className="px-4 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs flex items-center gap-1 shadow-2xs"
+                            className="px-4 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs flex items-center gap-1 shadow-2xs cursor-pointer"
                           >
                             <Send className="w-3.5 h-3.5" /> Gửi phản hồi
                           </button>
@@ -1286,16 +1331,59 @@ export const AdminDashboard: React.FC = () => {
                           className={`max-w-[85%] p-3 rounded-2xl leading-relaxed whitespace-pre-wrap shadow-2xs ${
                             m.sender === 'user'
                               ? 'bg-black text-white rounded-br-xs'
+                              : m.sender === 'owner'
+                              ? 'bg-gradient-to-r from-pink-600 to-rose-600 text-white rounded-bl-xs border border-pink-500 shadow-xs'
                               : 'bg-white text-gray-900 border border-gray-200 rounded-bl-xs'
                           }`}
                         >
-                          <span className="block text-[9px] font-bold uppercase opacity-70 mb-1">
-                            {m.sender === 'user' ? 'Khách hàng' : 'Trợ Lý AI Nike'} • {formatDate(m.timestamp)}
+                          <span className="block text-[9px] font-bold uppercase opacity-80 mb-1">
+                            {m.sender === 'user'
+                              ? '👤 Khách hàng'
+                              : m.sender === 'owner'
+                              ? '👑 Chủ Cửa Hàng (Tri) • Trả Lời Trực Tiếp'
+                              : '🤖 Trợ Lý AI Nike'}{' '}
+                            • {formatDate(m.timestamp)}
                           </span>
                           {m.text}
                         </div>
                       </div>
                     ))}
+                  </div>
+
+                  {/* Phản hồi trực tiếp tới bóng chat khách hàng */}
+                  <div className="p-3 bg-pink-50/70 rounded-2xl border border-pink-200 space-y-2">
+                    <label className="block text-xs font-bold text-gray-900 flex items-center justify-between">
+                      <span className="flex items-center gap-1.5 text-pink-700">
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Phản hồi trực tiếp tới khách hàng (Gửi thẳng vào bóng chat của khách):</span>
+                      </span>
+                      <span className="text-[10px] text-gray-400 font-medium">
+                        Khách sẽ nhận được tin nhắn tức thì
+                      </span>
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Nhập câu trả lời trực tiếp cho khách hàng (ví dụ: Chào bạn, shop còn size 41 nhé)..."
+                        value={chatReplyInput}
+                        onChange={(e) => setChatReplyInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleSendOwnerChatMessage(selectedInquiry.id);
+                          }
+                        }}
+                        className="flex-1 bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-pink-500 shadow-2xs"
+                      />
+                      <button
+                        onClick={() => handleSendOwnerChatMessage(selectedInquiry.id)}
+                        disabled={!chatReplyInput.trim()}
+                        className="px-4 py-2.5 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 disabled:opacity-40 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Gửi Phản Hồi</span>
+                      </button>
+                    </div>
                   </div>
 
                   {/* Owner Notes & Status Buttons */}

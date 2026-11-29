@@ -526,7 +526,7 @@ export async function replyToReview(reviewId: string, replyText: string): Promis
   if (!target) return false;
 
   target.admin_reply = {
-    author: 'NIKE FOOTBALL STORE',
+    author: '👑 Chủ Cửa Hàng (Tri) • NIKE FOOTBALL STORE',
     reply: replyText.trim(),
     created_at: new Date().toISOString()
   };
