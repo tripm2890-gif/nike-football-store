@@ -17,7 +17,7 @@ const INITIAL_USERS: UserProfile[] = [
     email: '0901849636@nikefootball.vn',
     full_name: 'Chủ Cửa Hàng (Tri)',
     phone: '0901849636',
-    address: 'Trụ sở Nike Football Store, TP. Hồ Chí Minh',
+    address: 'Vinhomes Grand Park, Quận 9, TP. Hồ Chí Minh',
     role: 'admin',
     created_at: new Date('2024-01-01').toISOString()
   },
@@ -26,7 +26,7 @@ const INITIAL_USERS: UserProfile[] = [
     email: 'chushop@nikefootball.vn',
     full_name: 'Chủ Cửa Hàng (Admin)',
     phone: '0901849636',
-    address: 'Trụ sở Nike Football Store, TP. Hồ Chí Minh',
+    address: 'Vinhomes Grand Park, Quận 9, TP. Hồ Chí Minh',
     role: 'admin',
     created_at: new Date('2024-01-01').toISOString()
   },

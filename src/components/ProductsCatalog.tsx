@@ -363,7 +363,7 @@ export const ProductsCatalog: React.FC<ProductsCatalogProps> = ({ initialProduct
         </ul>
         <div className="pt-2 border-t border-pink-100 text-[11px] text-gray-700 flex items-center gap-1.5">
           <PhoneCall className="w-3 h-3 text-pink-600 shrink-0" />
-          <span>Hotline: <strong className="text-pink-600">098.289.xxxx</strong></span>
+          <span>Hotline: <strong className="text-pink-600">1900 5959</strong></span>
         </div>
       </div>
 

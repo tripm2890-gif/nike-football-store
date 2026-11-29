@@ -174,8 +174,8 @@ export const AiCustomerChat: React.FC = () => {
     }
 
     // Owner contact request
-    if (q.includes('chủ') || q.includes('gặp') || q.includes('người') || q.includes('liên hệ') || q.includes('hotline')) {
-      return `Dạ anh/chị có thể liên hệ trực tiếp Chủ Cửa Hàng qua:\n📞 **Hotline / Zalo Chủ Shop**: 098.289.xxxx (hỗ trợ 8h - 22h)\n\nHoặc anh/chị để lại số điện thoại tại đây, em sẽ chuyển thông tin ngay tới Chủ Shop để gọi lại hỗ trợ anh/chị trong 5 phút ạ!`;
+    if (q.includes('chủ') || q.includes('gặp') || q.includes('người') || q.includes('liên hệ') || q.includes('hotline') || q.includes('địa chỉ') || q.includes('ở đâu')) {
+      return `Dạ anh/chị có thể liên hệ trực tiếp cửa hàng qua:\n📞 **Hotline**: 1900 5959 (hỗ trợ 8h - 22h)\n📍 **Địa chỉ**: Vinhomes Grand Park, Quận 9, TP. Hồ Chí Minh\n\nHoặc anh/chị để lại số điện thoại tại đây, em sẽ chuyển thông tin ngay tới Chủ Shop để gọi lại hỗ trợ anh/chị trong 5 phút ạ!`;
     }
 
     // Vapor / Mercurial

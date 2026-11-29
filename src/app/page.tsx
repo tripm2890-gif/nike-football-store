@@ -119,7 +119,7 @@ export default async function HomePage() {
               <div className="pt-3 border-t border-gray-200 flex items-center justify-between text-xs text-gray-600">
                 <div className="flex items-center gap-1.5 font-bold text-gray-800">
                   <PhoneCall className="w-3.5 h-3.5 text-pink-600" />
-                  <span>Hotline: <span className="text-pink-600 font-extrabold">098.289.xxxx</span></span>
+                  <span>Hotline: <span className="text-pink-600 font-extrabold">1900 5959</span></span>
                 </div>
                 <div className="flex items-center gap-1 text-[11px] font-semibold text-gray-500">
                   <Clock className="w-3.5 h-3.5 text-emerald-600" />
