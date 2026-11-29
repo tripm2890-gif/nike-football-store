@@ -4,7 +4,7 @@ import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { Lock, Mail, AlertCircle, ArrowRight, Shield, UserCheck, ShoppingBag } from 'lucide-react';
+import { Lock, Mail, AlertCircle, ArrowRight, ShoppingBag } from 'lucide-react';
 
 function SignInContent() {
   const router = useRouter();
@@ -40,12 +40,6 @@ function SignInContent() {
       setError(result.error || 'Đăng nhập không thành công.');
       setIsSubmitting(false);
     }
-  };
-
-  const handleQuickFill = (testEmail: string, testPw: string) => {
-    setEmail(testEmail);
-    setPassword(testPw);
-    setError(null);
   };
 
   return (
@@ -92,7 +86,7 @@ function SignInContent() {
               <input
                 type="text"
                 required
-                placeholder="0901849636 hoặc email..."
+                placeholder="Nhập email hoặc số điện thoại..."
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-10 pr-4 text-xs text-gray-900 focus:outline-none focus:border-pink-500"
@@ -140,31 +134,6 @@ function SignInContent() {
             )}
           </button>
         </form>
-
-        {/* Demo Fast Login Buttons */}
-        <div className="pt-2 border-t border-gray-100 space-y-2">
-          <p className="text-[11px] font-bold text-gray-500 text-center uppercase tracking-wider">
-            Tài Khoản Thử Nghiệm Sẵn Có:
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleQuickFill('0901849636', 'Tri@2006')}
-              className="py-2 px-2.5 bg-gray-100 hover:bg-pink-50 border border-gray-200 hover:border-pink-200 rounded-xl text-[11px] text-gray-700 hover:text-pink-600 font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
-            >
-              <Shield className="w-3.5 h-3.5 text-pink-600" />
-              <span>Acc Chủ (Tri)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickFill('khachhang@gmail.com', '123456')}
-              className="py-2 px-2.5 bg-gray-100 hover:bg-pink-50 border border-gray-200 hover:border-pink-200 rounded-xl text-[11px] text-gray-700 hover:text-pink-600 font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
-            >
-              <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Khách Mẫu</span>
-            </button>
-          </div>
-        </div>
 
         {/* Footer Link */}
         <div className="text-center pt-2 text-xs text-gray-500">

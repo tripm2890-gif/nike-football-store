@@ -171,7 +171,7 @@ export const Footer: React.FC = () => {
           <p>© 2026 NIKE FOOTBALL STORE. Tất cả các quyền được bảo lưu.</p>
           <div className="flex items-center gap-3">
             <Link href="/admin" className="hover:text-pink-600 transition font-bold text-gray-600 flex items-center gap-1">
-              <span>👑 Quản Trị Cửa Hàng (Acc Chủ)</span>
+              <span>Hệ Thống Quản Trị</span>
             </Link>
             <span className="w-1.5 h-1.5 rounded-full bg-pink-500"></span>
             <span>Chính Hãng 100%</span>

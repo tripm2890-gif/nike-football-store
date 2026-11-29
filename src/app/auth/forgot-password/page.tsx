@@ -66,7 +66,7 @@ export default function ForgotPasswordPage() {
               <input
                 type="text"
                 required
-                placeholder="0901849636 hoặc email@example.com"
+                placeholder="Nhập email hoặc số điện thoại..."
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-9 pr-3 text-xs text-gray-900 focus:outline-none focus:border-pink-500"
