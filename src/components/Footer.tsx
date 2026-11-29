@@ -53,7 +53,7 @@ export const Footer: React.FC = () => {
 
       {/* Main Footer Links */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Store Info */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
@@ -86,40 +86,6 @@ export const Footer: React.FC = () => {
                 <span>Email: support@nikefootball.vn</span>
               </div>
             </div>
-          </div>
-
-          {/* Dòng giày */}
-          <div>
-            <h4 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4 border-l-2 border-pink-500 pl-2">
-              Dòng Giày Nike
-            </h4>
-            <ul className="space-y-2.5 text-xs font-medium">
-              <li>
-                <Link href="/products?category=mercurial" className="hover:text-pink-600 transition">
-                  Nike Mercurial Vapor
-                </Link>
-              </li>
-              <li>
-                <Link href="/products?category=phantom" className="hover:text-pink-600 transition">
-                  Nike Phantom
-                </Link>
-              </li>
-              <li>
-                <Link href="/products?category=tiempo" className="hover:text-pink-600 transition">
-                  Nike Tiempo
-                </Link>
-              </li>
-              <li>
-                <Link href="/products?category=tf" className="hover:text-pink-600 transition">
-                  Giày Sân Cỏ Nhân Tạo (TF)
-                </Link>
-              </li>
-              <li>
-                <Link href="/products?category=fg" className="hover:text-pink-600 transition">
-                  Giày Sân Cỏ Tự Nhiên (FG)
-                </Link>
-              </li>
-            </ul>
           </div>
 
           {/* Hỗ trợ khách hàng */}
