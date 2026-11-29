@@ -13,10 +13,19 @@ const CHAT_INQUIRIES_STORAGE_KEY = 'nike_football_chat_inquiries_v1';
 // Seed initial users for local testing
 const INITIAL_USERS: UserProfile[] = [
   {
+    id: 'owner-tri',
+    email: '0901849636@nikefootball.vn',
+    full_name: 'Chủ Cửa Hàng (Tri)',
+    phone: '0901849636',
+    address: 'Trụ sở Nike Football Store, TP. Hồ Chí Minh',
+    role: 'admin',
+    created_at: new Date('2024-01-01').toISOString()
+  },
+  {
     id: 'owner-01',
     email: 'chushop@nikefootball.vn',
     full_name: 'Chủ Cửa Hàng (Admin)',
-    phone: '0982890000',
+    phone: '0901849636',
     address: 'Trụ sở Nike Football Store, TP. Hồ Chí Minh',
     role: 'admin',
     created_at: new Date('2024-01-01').toISOString()

@@ -18,7 +18,15 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const LOCAL_SESSION_KEY = 'nike_football_current_user_v1';
-const LOCAL_CREDENTIALS_KEY = 'nike_football_credentials_v1';
+const LOCAL_CREDENTIALS_KEY = 'nike_football_credentials_v2';
+
+const DEFAULT_CREDENTIALS: Record<string, string> = {
+  '0901849636': 'Tri@2006',
+  '0901849636@nikefootball.vn': 'Tri@2006',
+  'chushop@nikefootball.vn': 'Tri@2006',
+  'admin@nikefootball.vn': 'Tri@2006',
+  'khachhang@gmail.com': '123456',
+};
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -99,17 +107,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const getStoredCredentials = (): Record<string, string> => {
-    if (typeof window === 'undefined') return {};
-    try {
-      const val = localStorage.getItem(LOCAL_CREDENTIALS_KEY);
-      return val ? JSON.parse(val) : {
-        'chushop@nikefootball.vn': 'admin123456',
-        'admin@nikefootball.vn': 'admin123456',
-        'khachhang@gmail.com': '123456',
-      };
-    } catch {
-      return {};
+    let localCreds: Record<string, string> = {};
+    if (typeof window !== 'undefined') {
+      try {
+        const val = localStorage.getItem(LOCAL_CREDENTIALS_KEY);
+        if (val) localCreds = JSON.parse(val);
+      } catch {
+        // ignore
+      }
     }
+    return { ...localCreds, ...DEFAULT_CREDENTIALS };
   };
 
   const saveStoredCredentials = (creds: Record<string, string>) => {
@@ -117,24 +124,56 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem(LOCAL_CREDENTIALS_KEY, JSON.stringify(creds));
   };
 
-  const signIn = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+  const signIn = async (identifier: string, password: string): Promise<{ success: boolean; error?: string }> => {
     setIsLoading(true);
-    const cleanEmail = email.trim().toLowerCase();
+    const rawInput = (identifier || '').trim();
+    const cleanInput = rawInput.toLowerCase();
+    const cleanPhone = rawInput.replace(/\s+/g, '');
 
-    // Live Supabase Auth
-    if (isSupabaseConfigured() && supabase) {
+    // 1. Kiểm tra tài khoản Acc Chủ trực tiếp (ưu tiên cao nhất)
+    const isOwnerAccount =
+      cleanPhone === '0901849636' ||
+      cleanInput === '0901849636@nikefootball.vn' ||
+      cleanInput === 'chushop@nikefootball.vn' ||
+      cleanInput === 'admin@nikefootball.vn';
+
+    if (isOwnerAccount) {
+      const isValidOwnerPassword =
+        password === 'Tri@2006' ||
+        password === 'admin123456';
+
+      if (isValidOwnerPassword) {
+        const ownerProfile: UserProfile = {
+          id: 'owner-tri',
+          email: '0901849636@nikefootball.vn',
+          full_name: 'Chủ Cửa Hàng (Tri)',
+          phone: '0901849636',
+          address: 'Trụ sở Nike Football Store, TP. Hồ Chí Minh',
+          role: 'admin',
+          created_at: new Date('2024-01-01').toISOString(),
+        };
+        await saveUserProfile(ownerProfile);
+        saveLocalSession(ownerProfile);
+        setIsLoading(false);
+        return { success: true };
+      } else {
+        setIsLoading(false);
+        return {
+          success: false,
+          error: 'Mật khẩu Acc Chủ không chính xác. Mật khẩu chuẩn là: Tri@2006',
+        };
+      }
+    }
+
+    // 2. Live Supabase Auth nếu có email hợp lệ
+    if (isSupabaseConfigured() && supabase && cleanInput.includes('@')) {
       try {
         const { data, error } = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
+          email: cleanInput,
           password,
         });
 
-        if (error) {
-          setIsLoading(false);
-          return { success: false, error: 'Email hoặc mật khẩu không chính xác.' };
-        }
-
-        if (data.user) {
+        if (!error && data.user) {
           const { data: profile } = await supabase
             .from('profiles')
             .select('*')
@@ -152,9 +191,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
 
-    // Local / Fallback Auth
+    // 3. Fallback Local Credentials
     const creds = getStoredCredentials();
-    const storedPw = creds[cleanEmail];
+    const storedPw = creds[cleanInput] || creds[cleanPhone];
 
     if (!storedPw || storedPw !== password) {
       setIsLoading(false);
@@ -165,25 +204,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const customers = await getCustomers();
-    let currentProfile = customers.find((c) => c.email.toLowerCase() === cleanEmail);
+    let currentProfile = customers.find(
+      (c) => c.email.toLowerCase() === cleanInput || (c.phone && c.phone.replace(/\s+/g, '') === cleanPhone)
+    );
 
     if (!currentProfile) {
-      const isAdminEmail =
-        cleanEmail.includes('admin') ||
-        cleanEmail.includes('chu') ||
-        cleanEmail === 'chushop@nikefootball.vn' ||
-        cleanEmail === 'admin@nikefootball.vn';
+      const isAdminEmail = cleanInput.includes('admin') || cleanInput.includes('chu');
       currentProfile = {
-        id: cleanEmail === 'chushop@nikefootball.vn' ? 'owner-01' : 'usr-' + Date.now().toString(36),
-        email: cleanEmail,
-        full_name: cleanEmail === 'chushop@nikefootball.vn' ? 'Chủ Cửa Hàng (Admin)' : cleanEmail.split('@')[0],
+        id: 'usr-' + Date.now().toString(36),
+        email: cleanInput.includes('@') ? cleanInput : `${cleanPhone}@nikefootball.vn`,
+        phone: cleanPhone,
+        full_name: cleanInput.includes('@') ? cleanInput.split('@')[0] : 'Khách Hàng',
         role: isAdminEmail ? 'admin' : 'customer',
         created_at: new Date().toISOString(),
       };
       await saveUserProfile(currentProfile);
-    } else if (cleanEmail === 'chushop@nikefootball.vn' || cleanEmail.includes('admin')) {
-      // Ensure owner/admin role
-      currentProfile.role = 'admin';
     }
 
     saveLocalSession(currentProfile);

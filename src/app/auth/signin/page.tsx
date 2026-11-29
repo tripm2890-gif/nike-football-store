@@ -25,7 +25,11 @@ function SignInContent() {
     const result = await signIn(email, password);
 
     if (result.success) {
-      if (email.toLowerCase().includes('admin')) {
+      if (
+        email.toLowerCase().includes('admin') ||
+        email.toLowerCase().includes('chu') ||
+        email.replace(/\s+/g, '') === '0901849636'
+      ) {
         router.push('/admin');
       } else if (redirectUrl) {
         router.push(redirectUrl);
@@ -81,14 +85,14 @@ function SignInContent() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase">
-              Email
+              Tài Khoản (SĐT hoặc Email)
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                type="email"
+                type="text"
                 required
-                placeholder="email@example.com"
+                placeholder="0901849636 hoặc email..."
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-10 pr-4 text-xs text-gray-900 focus:outline-none focus:border-pink-500"
@@ -145,11 +149,11 @@ function SignInContent() {
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={() => handleQuickFill('admin@nikefootball.vn', 'admin123456')}
+              onClick={() => handleQuickFill('0901849636', 'Tri@2006')}
               className="py-2 px-2.5 bg-gray-100 hover:bg-pink-50 border border-gray-200 hover:border-pink-200 rounded-xl text-[11px] text-gray-700 hover:text-pink-600 font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
             >
               <Shield className="w-3.5 h-3.5 text-pink-600" />
-              <span>Admin Mẫu</span>
+              <span>Acc Chủ (Tri)</span>
             </button>
             <button
               type="button"

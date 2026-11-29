@@ -59,8 +59,8 @@ export const AdminDashboard: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'orders' | 'reviews' | 'customers' | 'chats'>('overview');
 
-  const [adminEmail, setAdminEmail] = useState('chushop@nikefootball.vn');
-  const [adminPassword, setAdminPassword] = useState('admin123456');
+  const [adminEmail, setAdminEmail] = useState('0901849636');
+  const [adminPassword, setAdminPassword] = useState('Tri@2006');
   const [adminLoginError, setAdminLoginError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
@@ -327,11 +327,12 @@ export const AdminDashboard: React.FC = () => {
           <form onSubmit={handleAdminLogin} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase">
-                Email Quản Trị
+                Tài Khoản Quản Trị (SĐT / Email)
               </label>
               <input
-                type="email"
+                type="text"
                 required
+                placeholder="0901849636 hoặc email"
                 value={adminEmail}
                 onChange={(e) => setAdminEmail(e.target.value)}
                 className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 px-3.5 text-xs text-gray-900 focus:outline-none focus:border-pink-500 font-mono"
@@ -345,6 +346,7 @@ export const AdminDashboard: React.FC = () => {
               <input
                 type="password"
                 required
+                placeholder="Nhập mật khẩu (Tri@2006)"
                 value={adminPassword}
                 onChange={(e) => setAdminPassword(e.target.value)}
                 className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 px-3.5 text-xs text-gray-900 focus:outline-none focus:border-pink-500 font-mono"
@@ -365,26 +367,26 @@ export const AdminDashboard: React.FC = () => {
             <button
               type="button"
               onClick={async () => {
-                setAdminEmail('chushop@nikefootball.vn');
-                setAdminPassword('admin123456');
+                setAdminEmail('0901849636');
+                setAdminPassword('Tri@2006');
                 setIsLoggingIn(true);
-                const { error } = await signIn('chushop@nikefootball.vn', 'admin123456');
+                const { error } = await signIn('0901849636', 'Tri@2006');
                 setIsLoggingIn(false);
                 if (error) setAdminLoginError(error);
-                else showToast('Đăng nhập thành công với Acc Chủ Cửa Hàng!');
+                else showToast('Đăng nhập thành công với Acc Chủ Cửa Hàng (Tri)!');
               }}
-              className="w-full py-3 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer shadow-md flex items-center justify-center gap-2"
+              className="w-full py-3.5 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer shadow-md flex items-center justify-center gap-2"
             >
-              <span>👑 1-Click Đăng Nhập Acc Chủ (chushop@nikefootball.vn)</span>
+              <span>👑 1-Click Đăng Nhập Acc Chủ (0901849636 / Tri@2006)</span>
             </button>
           </div>
 
-          <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 text-xs space-y-1 text-gray-600">
-            <span className="font-bold text-gray-900">Thông tin tài khoản Acc Chủ của bạn:</span>
-            <p>Email: <code className="text-pink-600 font-mono font-bold">chushop@nikefootball.vn</code></p>
-            <p>Mật khẩu: <code className="text-pink-600 font-mono font-bold">admin123456</code></p>
+          <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 text-xs space-y-1.5 text-gray-600">
+            <span className="font-bold text-gray-900 block text-xs">Thông tin tài khoản Acc Chủ của bạn:</span>
+            <p>Tài khoản / SĐT: <code className="text-pink-600 font-mono font-bold bg-pink-50 px-1.5 py-0.5 rounded">0901849636</code></p>
+            <p>Mật khẩu: <code className="text-pink-600 font-mono font-bold bg-pink-50 px-1.5 py-0.5 rounded">Tri@2006</code></p>
             <p className="text-[11px] text-gray-500 pt-1">
-              (Hoặc dùng tài khoản phụ: <code className="font-mono font-bold text-gray-700">admin@nikefootball.vn</code> / <code className="font-mono font-bold text-gray-700">admin123456</code>)
+              💡 Bạn có thể bấm nút hồng <b>"1-Click Đăng Nhập Acc Chủ"</b> ở trên hoặc tự điền thông tin để đăng nhập.
             </p>
           </div>
         </div>
