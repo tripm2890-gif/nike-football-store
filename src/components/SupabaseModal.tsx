@@ -120,14 +120,6 @@ export const SupabaseModal: React.FC = () => {
                   <span>{copied ? 'Đã sao chép!' : 'Sao chép'}</span>
                 </button>
               </div>
-
-              <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 text-xs text-gray-600">
-                <span className="font-bold text-gray-900">Tài khoản Quản trị viên (Admin) mặc định:</span>
-                <div className="mt-1 grid grid-cols-2 gap-2 text-gray-700">
-                  <div>Email: <code className="text-pink-600 font-bold font-mono">admin@nikefootball.vn</code></div>
-                  <div>Mật khẩu: <code className="text-pink-600 font-bold font-mono">admin123456</code></div>
-                </div>
-              </div>
             </div>
 
             <div className="mt-6 flex justify-end">

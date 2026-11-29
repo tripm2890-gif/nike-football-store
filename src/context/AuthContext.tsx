@@ -171,7 +171,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsLoading(false);
         return {
           success: false,
-          error: 'Mật khẩu Acc Chủ không đúng. Vui lòng nhập mật khẩu: Tri@2006',
+          error: 'Tài khoản hoặc mật khẩu không chính xác. Vui lòng thử lại.',
         };
       }
     }
@@ -210,7 +210,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsLoading(false);
       return {
         success: false,
-        error: 'Tài khoản hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.',
+        error: 'Tài khoản hoặc mật khẩu không chính xác. Vui lòng thử lại.',
       };
     }
 
