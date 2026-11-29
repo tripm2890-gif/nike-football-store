@@ -4,7 +4,6 @@ import Image from 'next/image';
 import { getProducts } from '@/lib/db';
 import { PromoAdModal } from '@/components/PromoAdModal';
 import {
-  ArrowRight,
   ShieldCheck,
   Flame,
   PhoneCall,
@@ -51,10 +50,10 @@ export default async function HomePage() {
                 <div>
                   <h1 className="text-2xl sm:text-3xl font-black text-gray-950 uppercase tracking-tight leading-snug">
                     Chọn Giày Thi Đấu <br />
-                    <span className="text-pink-600">Theo Mặt Sân Chuyên Dụng</span>
+                    <span className="text-pink-600">Theo Mặt Sân & Dòng Giày</span>
                   </h1>
                   <p className="text-xs text-gray-600 mt-1 leading-relaxed font-medium">
-                    Nhấp vào mặt sân để xem nhanh toàn bộ mẫu giày chính hãng:
+                    Nhấp vào mặt sân hoặc dòng giày biểu tượng để xem nhanh toàn bộ mẫu:
                   </p>
                 </div>
 
@@ -63,25 +62,35 @@ export default async function HomePage() {
                   {/* Mục 1: Giày Sân Cỏ Nhân Tạo TF */}
                   <Link
                     href="/products?ground=TF"
-                    className="block group relative p-4 sm:p-5 rounded-2xl border-2 border-pink-200 hover:border-pink-500 bg-white hover:bg-gradient-to-r hover:from-pink-50/70 hover:to-white transition-all duration-300 shadow-2xs hover:shadow-md cursor-pointer"
+                    className="block group relative overflow-hidden rounded-2xl border-2 border-pink-200/90 hover:border-pink-500 bg-white hover:shadow-md transition-all duration-300 cursor-pointer"
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xl">🏟️</span>
+                    <div className="flex items-center min-h-[94px]">
+                      {/* Khối chữ bên trái */}
+                      <div className="relative z-10 py-3.5 pl-4 sm:pl-5 pr-2 w-[60%] sm:w-[57%] flex flex-col justify-center space-y-1">
+                        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                          <span className="text-lg sm:text-xl shrink-0">🏟️</span>
                           <span className="text-sm sm:text-base font-black text-gray-950 uppercase tracking-tight group-hover:text-pink-600 transition">
                             Sân Cỏ Nhân Tạo (TF)
                           </span>
-                          <span className="px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 font-extrabold text-[11px] tracking-wide">
+                          <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-600 font-extrabold text-[10px] sm:text-[11px] tracking-wide shrink-0">
                             {tfTotal} MẪU
                           </span>
                         </div>
-                        <p className="text-xs text-gray-600 font-medium">
-                          Đinh dăm bám sân cao su 5-7 người • Đệm Zoom êm chân
+                        <p className="text-[11px] sm:text-xs text-gray-600 font-medium leading-relaxed">
+                          Đinh dăm bám sân cao su 5–7 người • Đệm Zoom êm chân
                         </p>
                       </div>
-                      <div className="w-9 h-9 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center shrink-0 group-hover:bg-pink-600 group-hover:text-white transition shadow-2xs">
-                        <ArrowRight className="w-4.5 h-4.5 group-hover:translate-x-0.5 transition-transform" />
+
+                      {/* Khối ảnh thực tế bên phải */}
+                      <div className="absolute right-0 top-0 bottom-0 w-[42%] sm:w-[45%] overflow-hidden pointer-events-none">
+                        <div className="absolute inset-y-0 left-0 w-12 sm:w-16 bg-gradient-to-r from-white via-white/80 to-transparent z-10" />
+                        <Image
+                          src="/images/banners/hero_tf_card.jpg"
+                          alt="Giày Sân Cỏ Nhân Tạo TF"
+                          fill
+                          sizes="(max-width: 640px) 45vw, 25vw"
+                          className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                        />
                       </div>
                     </div>
                   </Link>
@@ -89,25 +98,35 @@ export default async function HomePage() {
                   {/* Mục 2: Giày Sân Cỏ Tự Nhiên FG */}
                   <Link
                     href="/products?ground=FG"
-                    className="block group relative p-4 sm:p-5 rounded-2xl border-2 border-emerald-200 hover:border-emerald-600 bg-white hover:bg-gradient-to-r hover:from-emerald-50/70 hover:to-white transition-all duration-300 shadow-2xs hover:shadow-md cursor-pointer"
+                    className="block group relative overflow-hidden rounded-2xl border-2 border-emerald-200/90 hover:border-emerald-600 bg-white hover:shadow-md transition-all duration-300 cursor-pointer"
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xl">🌱</span>
+                    <div className="flex items-center min-h-[94px]">
+                      {/* Khối chữ bên trái */}
+                      <div className="relative z-10 py-3.5 pl-4 sm:pl-5 pr-2 w-[60%] sm:w-[57%] flex flex-col justify-center space-y-1">
+                        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                          <span className="text-lg sm:text-xl shrink-0">🌱</span>
                           <span className="text-sm sm:text-base font-black text-gray-950 uppercase tracking-tight group-hover:text-emerald-700 transition">
                             Sân Cỏ Tự Nhiên (FG)
                           </span>
-                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px] tracking-wide">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px] sm:text-[11px] tracking-wide shrink-0">
                             {fgTotal} MẪU
                           </span>
                         </div>
-                        <p className="text-xs text-gray-600 font-medium">
+                        <p className="text-[11px] sm:text-xs text-gray-600 font-medium leading-relaxed">
                           Đinh tán bứt tốc sân cỏ thật 11 người • Phân khúc Elite/Pro
                         </p>
                       </div>
-                      <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition shadow-2xs">
-                        <ArrowRight className="w-4.5 h-4.5 group-hover:translate-x-0.5 transition-transform" />
+
+                      {/* Khối ảnh thực tế bên phải */}
+                      <div className="absolute right-0 top-0 bottom-0 w-[42%] sm:w-[45%] overflow-hidden pointer-events-none">
+                        <div className="absolute inset-y-0 left-0 w-12 sm:w-16 bg-gradient-to-r from-white via-white/80 to-transparent z-10" />
+                        <Image
+                          src="/images/banners/hero_fg_card.jpg"
+                          alt="Giày Sân Cỏ Tự Nhiên FG"
+                          fill
+                          sizes="(max-width: 640px) 45vw, 25vw"
+                          className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                        />
                       </div>
                     </div>
                   </Link>
