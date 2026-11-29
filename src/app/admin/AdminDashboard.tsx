@@ -14,9 +14,12 @@ import {
   getAllReviews,
   replyToReview,
   deleteReview,
-  saveReview
+  saveReview,
+  getChatInquiries,
+  updateInquiryStatus,
+  deleteChatInquiry
 } from '@/lib/db';
-import { Product, Order, UserProfile, OrderStatus, Review, PaymentStatus } from '@/types';
+import { Product, Order, UserProfile, OrderStatus, Review, PaymentStatus, ChatInquiry } from '@/types';
 import { formatPrice, formatDate } from '@/lib/utils';
 import { STANDARD_SIZES } from '@/data/products';
 import { SEVEN_STEPS_ADMIN } from './constants';
@@ -46,15 +49,17 @@ import {
   QrCode,
   MapPin,
   ExternalLink,
-  ChevronRight
+  ChevronRight,
+  PhoneCall,
+  RotateCcw
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
   const { user, isAdmin, signIn } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'orders' | 'reviews' | 'customers'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'orders' | 'reviews' | 'customers' | 'chats'>('overview');
 
-  const [adminEmail, setAdminEmail] = useState('admin@nikefootball.vn');
+  const [adminEmail, setAdminEmail] = useState('chushop@nikefootball.vn');
   const [adminPassword, setAdminPassword] = useState('admin123456');
   const [adminLoginError, setAdminLoginError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
@@ -63,6 +68,11 @@ export const AdminDashboard: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [customers, setCustomers] = useState<UserProfile[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [chatInquiries, setChatInquiries] = useState<ChatInquiry[]>([]);
+  const [selectedInquiry, setSelectedInquiry] = useState<ChatInquiry | null>(null);
+  const [inquiryNotes, setInquiryNotes] = useState('');
+  const [chatTopicFilter, setChatTopicFilter] = useState('all');
+  const [chatSearchQuery, setChatSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
 
   // Products filters & modal
@@ -100,16 +110,18 @@ export const AdminDashboard: React.FC = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [prods, ords, custs, revs] = await Promise.all([
+      const [prods, ords, custs, revs, inqs] = await Promise.all([
         getProducts(),
         getOrders(),
         getCustomers(),
         getAllReviews(),
+        getChatInquiries(),
       ]);
       setProducts(prods);
       setOrders(ords);
       setCustomers(custs);
       setReviews(revs);
+      setChatInquiries(inqs);
     } catch (err) {
       console.error('Lỗi tải dữ liệu admin:', err);
     } finally {
@@ -178,6 +190,31 @@ export const AdminDashboard: React.FC = () => {
       await deleteReview(reviewId);
       setReviews((prev) => prev.filter((r) => r.id !== reviewId));
       showToast('Đã xóa đánh giá khỏi hệ thống.');
+    }
+  };
+
+  // CHAT INQUIRIES HANDLERS FOR OWNER
+  const handleUpdateInquiryStatus = async (
+    id: string,
+    status: 'pending' | 'resolved' | 'owner_replied',
+    notes?: string
+  ) => {
+    await updateInquiryStatus(id, status, notes);
+    const updated = await getChatInquiries();
+    setChatInquiries(updated);
+    if (selectedInquiry && selectedInquiry.id === id) {
+      setSelectedInquiry(updated.find((i) => i.id === id) || null);
+    }
+    showToast(status === 'resolved' ? 'Đã đánh dấu đã giải quyết yêu cầu!' : 'Đã cập nhật trạng thái yêu cầu.');
+  };
+
+  const handleDeleteInquiry = async (id: string) => {
+    if (confirm('Bạn có chắc chắn muốn xóa lịch sử chat này?')) {
+      await deleteChatInquiry(id);
+      const updated = await getChatInquiries();
+      setChatInquiries(updated);
+      if (selectedInquiry?.id === id) setSelectedInquiry(null);
+      showToast('Đã xóa hội thoại khỏi hệ thống.');
     }
   };
 
@@ -323,10 +360,32 @@ export const AdminDashboard: React.FC = () => {
             </button>
           </form>
 
+          {/* NÚT ĐĂNG NHẬP NHANH DÀNH CHO ACC CHỦ */}
+          <div className="space-y-2 pt-2">
+            <button
+              type="button"
+              onClick={async () => {
+                setAdminEmail('chushop@nikefootball.vn');
+                setAdminPassword('admin123456');
+                setIsLoggingIn(true);
+                const { error } = await signIn('chushop@nikefootball.vn', 'admin123456');
+                setIsLoggingIn(false);
+                if (error) setAdminLoginError(error);
+                else showToast('Đăng nhập thành công với Acc Chủ Cửa Hàng!');
+              }}
+              className="w-full py-3 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer shadow-md flex items-center justify-center gap-2"
+            >
+              <span>👑 1-Click Đăng Nhập Acc Chủ (chushop@nikefootball.vn)</span>
+            </button>
+          </div>
+
           <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 text-xs space-y-1 text-gray-600">
-            <span className="font-bold text-gray-900">Tài khoản Admin kiểm thử:</span>
-            <p>Email: <code className="text-pink-600 font-mono font-bold">admin@nikefootball.vn</code></p>
+            <span className="font-bold text-gray-900">Thông tin tài khoản Acc Chủ của bạn:</span>
+            <p>Email: <code className="text-pink-600 font-mono font-bold">chushop@nikefootball.vn</code></p>
             <p>Mật khẩu: <code className="text-pink-600 font-mono font-bold">admin123456</code></p>
+            <p className="text-[11px] text-gray-500 pt-1">
+              (Hoặc dùng tài khoản phụ: <code className="font-mono font-bold text-gray-700">admin@nikefootball.vn</code> / <code className="font-mono font-bold text-gray-700">admin123456</code>)
+            </p>
           </div>
         </div>
       </div>
@@ -339,6 +398,17 @@ export const AdminDashboard: React.FC = () => {
   const pendingOrdersCount = orders.filter((o) => o.status === 'placed' || o.status === 'confirmed').length;
   const pendingPaymentOrdersCount = orders.filter((o) => o.payment_status === 'pending').length;
   const deliveredCount = orders.filter((o) => o.status === 'delivered').length;
+  const pendingChatInquiriesCount = chatInquiries.filter((c) => c.status === 'pending').length;
+
+  const displayChatInquiries = chatInquiries.filter((inq) => {
+    const matchTopic = chatTopicFilter === 'all' || inq.topic === chatTopicFilter;
+    const matchSearch =
+      !chatSearchQuery.trim() ||
+      (inq.customer_name && inq.customer_name.toLowerCase().includes(chatSearchQuery.toLowerCase())) ||
+      (inq.customer_phone && inq.customer_phone.includes(chatSearchQuery.trim())) ||
+      inq.last_message.toLowerCase().includes(chatSearchQuery.toLowerCase());
+    return matchTopic && matchSearch;
+  });
 
   // Filtered Orders
   const displayOrders = orders.filter((ord) => {
@@ -443,6 +513,25 @@ export const AdminDashboard: React.FC = () => {
           >
             <Users className="w-3.5 h-3.5" />
             <span>Khách hàng ({customers.length})</span>
+          </button>
+          <button
+            onClick={() => {
+              setActiveTab('chats');
+              if (!selectedInquiry && chatInquiries.length > 0) {
+                setSelectedInquiry(chatInquiries[0]);
+              }
+            }}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+              activeTab === 'chats' ? 'bg-gradient-to-r from-pink-600 to-rose-600 text-white shadow-xs' : 'text-gray-700 hover:text-black'
+            }`}
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>Khách Chat & Phản Hồi ({chatInquiries.length})</span>
+            {pendingChatInquiriesCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[9px] font-black animate-pulse">
+                {pendingChatInquiriesCount}
+              </span>
+            )}
           </button>
         </div>
       </div>
@@ -1015,6 +1104,273 @@ export const AdminDashboard: React.FC = () => {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 6. CHATS & AI INQUIRIES TAB (ĐỒNG BỘ VỀ ACC CHỦ) */}
+      {activeTab === 'chats' && (
+        <div className="space-y-6 animate-fade-in">
+          {/* Header metrics */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="p-5 rounded-2xl bg-white border border-gray-200 shadow-2xs space-y-1">
+              <span className="text-[11px] font-bold text-gray-500 uppercase">Tổng Lượt Khách Chat</span>
+              <p className="text-2xl font-black text-gray-950 font-sans">{chatInquiries.length}</p>
+              <p className="text-[10px] text-gray-400">Tất cả hội thoại tư vấn qua AI</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-red-50/60 border border-red-200 shadow-2xs space-y-1">
+              <span className="text-[11px] font-bold text-red-600 uppercase">Đang Chờ Chủ Shop Xử Lý</span>
+              <p className="text-2xl font-black text-red-600 font-sans">{pendingChatInquiriesCount}</p>
+              <p className="text-[10px] text-red-500">Khách để lại số điện thoại / cần gọi lại</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200 shadow-2xs space-y-1">
+              <span className="text-[11px] font-bold text-emerald-700 uppercase">Đã Giải Quyết Xong</span>
+              <p className="text-2xl font-black text-emerald-700 font-sans">
+                {chatInquiries.filter((c) => c.status === 'resolved').length}
+              </p>
+              <p className="text-[10px] text-emerald-600">Đã gọi điện / chốt đơn / hỗ trợ thành công</p>
+            </div>
+          </div>
+
+          {/* Search & Topic filter */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-gray-50 border border-gray-200 rounded-2xl">
+            <div className="relative w-full sm:w-80">
+              <input
+                type="text"
+                placeholder="Tìm theo tên khách, SĐT hoặc nội dung..."
+                value={chatSearchQuery}
+                onChange={(e) => setChatSearchQuery(e.target.value)}
+                className="w-full bg-white border border-gray-200 rounded-xl py-2 pl-9 pr-3 text-xs text-gray-900 focus:outline-none focus:border-pink-500"
+              />
+              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+            </div>
+
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <span className="text-xs text-gray-500 font-medium">Chủ đề:</span>
+              <select
+                value={chatTopicFilter}
+                onChange={(e) => setChatTopicFilter(e.target.value)}
+                className="bg-white border border-gray-200 rounded-xl px-3 py-1.5 text-xs text-gray-900 font-bold focus:outline-none focus:border-pink-500"
+              >
+                <option value="all">Tất cả chủ đề</option>
+                <option value="size_consulting">Tư vấn size chân bè</option>
+                <option value="exchange_return">Đổi size / Bảo hành</option>
+                <option value="product_inquiry">Hỏi mẫu giày</option>
+                <option value="order_problem">Cần chủ shop liên hệ</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Main 2-Column Split Workspace */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left Column: List of Inquiries */}
+            <div className="lg:col-span-5 space-y-3">
+              {displayChatInquiries.length > 0 ? (
+                displayChatInquiries.map((inq) => {
+                  const isSelected = selectedInquiry?.id === inq.id;
+                  const isPending = inq.status === 'pending';
+
+                  return (
+                    <div
+                      key={inq.id}
+                      onClick={() => {
+                        setSelectedInquiry(inq);
+                        setInquiryNotes(inq.owner_notes || '');
+                      }}
+                      className={`p-4 rounded-2xl border transition cursor-pointer space-y-2 ${
+                        isSelected
+                          ? 'bg-pink-50/50 border-pink-500 shadow-md ring-2 ring-pink-200'
+                          : 'bg-white hover:bg-gray-50 border-gray-200 shadow-2xs'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="w-7 h-7 rounded-full bg-black text-white flex items-center justify-center text-xs font-black uppercase">
+                            {inq.customer_name?.charAt(0) || 'K'}
+                          </span>
+                          <div>
+                            <span className="font-bold text-xs text-gray-950 block">
+                              {inq.customer_name || 'Khách vãng lai'}
+                            </span>
+                            {inq.customer_phone ? (
+                              <span className="font-mono text-[11px] text-pink-600 font-extrabold">
+                                📞 {inq.customer_phone}
+                              </span>
+                            ) : (
+                              <span className="text-[10px] text-gray-400">Chưa để lại SĐT</span>
+                            )}
+                          </div>
+                        </div>
+
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                            isPending
+                              ? 'bg-red-100 text-red-700 animate-pulse'
+                              : 'bg-emerald-100 text-emerald-800'
+                          }`}
+                        >
+                          {isPending ? 'Chờ xử lý' : 'Đã xử lý'}
+                        </span>
+                      </div>
+
+                      <div className="text-xs text-gray-600 line-clamp-2 bg-gray-50 p-2 rounded-xl">
+                        "{inq.last_message}"
+                      </div>
+
+                      <div className="flex items-center justify-between text-[10px] text-gray-400 pt-1 border-t border-gray-100">
+                        <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-semibold">
+                          {inq.topic_label}
+                        </span>
+                        <span>{formatDate(inq.created_at)}</span>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="p-8 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-300 text-gray-500 text-xs">
+                  Không tìm thấy cuộc trò chuyện nào phù hợp.
+                </div>
+              )}
+            </div>
+
+            {/* Right Column: Active Conversation Viewer & Owner Tools */}
+            <div className="lg:col-span-7 bg-white rounded-3xl border border-gray-200 shadow-sm p-6 space-y-5">
+              {selectedInquiry ? (
+                <>
+                  {/* Customer Banner Header */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h4 className="text-base font-black text-gray-950 uppercase">
+                          {selectedInquiry.customer_name || 'Khách hàng'}
+                        </h4>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                            selectedInquiry.status === 'pending'
+                              ? 'bg-red-100 text-red-700'
+                              : 'bg-emerald-100 text-emerald-800'
+                          }`}
+                        >
+                          {selectedInquiry.status === 'pending' ? 'Chờ Chủ Shop Xử Lý' : 'Đã Giải Quyết Xong'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        Chủ đề: <strong>{selectedInquiry.topic_label}</strong> • Bắt đầu:{' '}
+                        {formatDate(selectedInquiry.created_at)}
+                      </p>
+                    </div>
+
+                    {/* Quick Action Contact Buttons for Owner */}
+                    {selectedInquiry.customer_phone && (
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={`tel:${selectedInquiry.customer_phone}`}
+                          className="px-3 py-2 rounded-xl bg-pink-600 hover:bg-black text-white text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
+                        >
+                          <PhoneCall className="w-3.5 h-3.5" />
+                          <span>Gọi Điện</span>
+                        </a>
+                        <a
+                          href={`https://zalo.me/${selectedInquiry.customer_phone}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
+                        >
+                          <span>Nhắn Zalo</span>
+                        </a>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Messages Transcript */}
+                  <div className="space-y-3 max-h-[360px] overflow-y-auto p-4 bg-gray-50 rounded-2xl border border-gray-100 text-xs">
+                    {selectedInquiry.messages.map((m) => (
+                      <div
+                        key={m.id}
+                        className={`flex gap-2 ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                      >
+                        <div
+                          className={`max-w-[85%] p-3 rounded-2xl leading-relaxed whitespace-pre-wrap shadow-2xs ${
+                            m.sender === 'user'
+                              ? 'bg-black text-white rounded-br-xs'
+                              : 'bg-white text-gray-900 border border-gray-200 rounded-bl-xs'
+                          }`}
+                        >
+                          <span className="block text-[9px] font-bold uppercase opacity-70 mb-1">
+                            {m.sender === 'user' ? 'Khách hàng' : 'Trợ Lý AI Nike'} • {formatDate(m.timestamp)}
+                          </span>
+                          {m.text}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Owner Notes & Status Buttons */}
+                  <div className="space-y-3 pt-3 border-t border-gray-100 text-xs">
+                    <label className="block font-bold text-gray-800">
+                      📝 Ghi chú nội bộ của Chủ Cửa Hàng:
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Ví dụ: Đã gọi chốt đổi size 41.5, shipper giao chiều nay..."
+                        value={inquiryNotes}
+                        onChange={(e) => setInquiryNotes(e.target.value)}
+                        className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-pink-500"
+                      />
+                      <button
+                        onClick={() =>
+                          handleUpdateInquiryStatus(selectedInquiry.id, selectedInquiry.status, inquiryNotes)
+                        }
+                        className="px-4 py-2 bg-black hover:bg-gray-800 text-white rounded-xl text-xs font-bold cursor-pointer"
+                      >
+                        Lưu ghi chú
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2">
+                      <div className="flex items-center gap-2">
+                        {selectedInquiry.status === 'pending' ? (
+                          <button
+                            onClick={() =>
+                              handleUpdateInquiryStatus(selectedInquiry.id, 'resolved', inquiryNotes)
+                            }
+                            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                            <span>Đánh dấu đã giải quyết xong</span>
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() =>
+                              handleUpdateInquiryStatus(selectedInquiry.id, 'pending', inquiryNotes)
+                            }
+                            className="px-4 py-2 rounded-xl bg-gray-100 hover:bg-pink-100 text-gray-700 hover:text-pink-700 font-bold transition flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            <span>Mở lại yêu cầu này</span>
+                          </button>
+                        )}
+                      </div>
+
+                      <button
+                        onClick={() => handleDeleteInquiry(selectedInquiry.id)}
+                        className="p-2 text-gray-400 hover:text-red-600 rounded-xl hover:bg-red-50 transition cursor-pointer"
+                        title="Xóa hội thoại này"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="p-12 text-center text-gray-400 text-xs">
+                  Vui lòng chọn một cuộc trò chuyện ở danh sách bên trái để xem nội dung chi tiết.
+                </div>
+              )}
             </div>
           </div>
         </div>

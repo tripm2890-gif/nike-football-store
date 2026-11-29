@@ -3,11 +3,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { getProducts } from '@/lib/db';
 import { PromoAdModal } from '@/components/PromoAdModal';
+import { HomeAiSupportCard } from '@/components/HomeAiSupportCard';
 import {
   ArrowRight,
   ShieldCheck,
   Zap,
-  Trophy,
   Flame,
   PhoneCall,
   RotateCcw,
@@ -191,48 +191,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. BIỂU TƯỢNG CR7 HOÀNG KIM & BỘ SƯU TẬP HUYỀN THOẠI */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="p-6 sm:p-8 rounded-3xl bg-white border border-gray-200 shadow-2xs flex flex-col md:flex-row items-center gap-8 justify-between">
-          <div className="relative rounded-2xl overflow-hidden border-2 border-amber-300 shadow-lg bg-black aspect-[3/4] w-48 sm:w-56 shrink-0 group">
-            <Image
-              src="/images/banners/cr7_intro_showcase.jpg"
-              alt="Biểu tượng Nike Football - Cristiano Ronaldo CR7"
-              fill
-              className="object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-          </div>
-
-          <div className="flex-1 space-y-4 text-center md:text-left">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black uppercase tracking-wider">
-              <Trophy className="w-3.5 h-3.5 text-amber-700" />
-              <span>Biểu Tượng Nghệ Thuật CR7 Hoàng Kim</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-gray-950 uppercase tracking-tight">
-              Tinh Thần Bất Diệt Của Huyền Thoại
-            </h2>
-            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-medium max-w-2xl">
-              Cảm hứng từ những bước chạy không ngừng nghỉ của Cristiano Ronaldo. Chúng tôi tuyển chọn 69 mẫu giày Nike Mercurial, Phantom và Tiempo chính hãng đỉnh cao nhất để đồng hành cùng từng pha bứt tốc và bàn thắng của bạn trên sân cỏ.
-            </p>
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1">
-              <Link
-                href="/products?ground=TF"
-                className="px-5 py-2.5 rounded-xl bg-pink-600 hover:bg-black text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5"
-              >
-                <span>Xem Giày Cỏ Nhân Tạo TF ({tfTotal} mẫu)</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-              <Link
-                href="/products?ground=FG"
-                className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-black text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5"
-              >
-                <span>Xem Giày Cỏ Tự Nhiên FG ({fgTotal} mẫu)</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 3. TRUNG TÂM CHAT & TƯ VẤN KHÁCH HÀNG AI 24/7 (ĐỒNG BỘ ACC CHỦ) */}
+      <HomeAiSupportCard />
     </div>
   );
 }

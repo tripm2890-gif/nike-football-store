@@ -169,11 +169,13 @@ export const Footer: React.FC = () => {
 
         <div className="mt-12 pt-8 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
           <p>© 2026 NIKE FOOTBALL STORE. Tất cả các quyền được bảo lưu.</p>
-          <p className="flex items-center gap-2">
-            <span>Thiết kế White Theme Hiện Đại</span>
+          <div className="flex items-center gap-3">
+            <Link href="/admin" className="hover:text-pink-600 transition font-bold text-gray-600 flex items-center gap-1">
+              <span>👑 Quản Trị Cửa Hàng (Acc Chủ)</span>
+            </Link>
             <span className="w-1.5 h-1.5 rounded-full bg-pink-500"></span>
-            <span>Next.js &amp; Supabase</span>
-          </p>
+            <span>Chính Hãng 100%</span>
+          </div>
         </div>
       </div>
     </footer>

@@ -1,4 +1,4 @@
-import { Product, Order, UserProfile, OrderStatus, Review, PaymentStatus } from '@/types';
+import { Product, Order, UserProfile, OrderStatus, Review, PaymentStatus, ChatInquiry, ChatMessage } from '@/types';
 import { INITIAL_PRODUCTS } from '@/data/products';
 import { INITIAL_ORDERS, TRACKING_STEPS_META, buildTrackingHistory } from '@/data/orders';
 import { INITIAL_REVIEWS } from '@/data/reviews';
@@ -6,11 +6,21 @@ import { supabase, isSupabaseConfigured } from './supabase';
 
 const PRODUCTS_STORAGE_KEY = 'nike_football_store_boots_v9';
 const ORDERS_STORAGE_KEY = 'nike_football_orders_v2';
-const USERS_STORAGE_KEY = 'nike_store_users_v1';
+const USERS_STORAGE_KEY = 'nike_store_users_v2';
 const REVIEWS_STORAGE_KEY = 'nike_football_reviews_v2';
+const CHAT_INQUIRIES_STORAGE_KEY = 'nike_football_chat_inquiries_v1';
 
 // Seed initial users for local testing
 const INITIAL_USERS: UserProfile[] = [
+  {
+    id: 'owner-01',
+    email: 'chushop@nikefootball.vn',
+    full_name: 'Chủ Cửa Hàng (Admin)',
+    phone: '0982890000',
+    address: 'Trụ sở Nike Football Store, TP. Hồ Chí Minh',
+    role: 'admin',
+    created_at: new Date('2024-01-01').toISOString()
+  },
   {
     id: 'admin-01',
     email: 'admin@nikefootball.vn',
@@ -28,6 +38,65 @@ const INITIAL_USERS: UserProfile[] = [
     address: '125 Lê Duẩn, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
     role: 'customer',
     created_at: new Date('2024-02-15').toISOString()
+  }
+];
+
+// Seed initial chat inquiries for the owner
+const INITIAL_CHAT_INQUIRIES: ChatInquiry[] = [
+  {
+    id: 'inq-01',
+    session_id: 'session-demo-01',
+    customer_name: 'Nguyễn Văn Minh',
+    customer_phone: '0978123456',
+    customer_email: 'minh.nguyen@gmail.com',
+    topic: 'size_consulting',
+    topic_label: 'Tư vấn chọn size chân bè',
+    last_message: 'Chân tôi dài 25.5cm nhưng bè nhiều, nên đi Vapor 16 hay Phantom?',
+    status: 'pending',
+    created_at: new Date(Date.now() - 3600000 * 2).toISOString(),
+    updated_at: new Date(Date.now() - 3600000 * 2).toISOString(),
+    owner_notes: 'Cần gọi lại tư vấn mẫu Phantom GX 2 size 41',
+    messages: [
+      {
+        id: 'msg-1',
+        sender: 'user',
+        text: 'Chào shop, chân tôi dài 25.5cm nhưng bè nhiều, nên đi Vapor 16 hay Phantom size nào vậy?',
+        timestamp: new Date(Date.now() - 3600000 * 2).toISOString(),
+      },
+      {
+        id: 'msg-2',
+        sender: 'ai',
+        text: 'Dạ chào anh Minh! Với chiều dài chân 25.5cm và mu bàn chân bè ngang, em khuyên anh nên chọn dòng Nike Phantom hoặc Tiempo size 41 (EU). Dòng Phantom và Tiempo có form thoải mái hơn, upper da êm ái không gây bó tức 2 bên cạnh chân như Vapor. Em đã lưu lại thông tin và số điện thoại của anh (0978123456), Chủ shop sẽ liên hệ hỗ trợ thêm cho anh ngay ạ!',
+        timestamp: new Date(Date.now() - 3600000 * 2 + 1000).toISOString(),
+      }
+    ]
+  },
+  {
+    id: 'inq-02',
+    session_id: 'session-demo-02',
+    customer_name: 'Lê Thành Đạt',
+    customer_phone: '0912987654',
+    topic: 'exchange_return',
+    topic_label: 'Hỗ trợ đổi size 7 ngày',
+    last_message: 'Đôi Tiempo Legend 10 vừa nhận hôm qua bị chật nửa size, shop hỗ trợ đổi với ạ.',
+    status: 'pending',
+    created_at: new Date(Date.now() - 3600000 * 5).toISOString(),
+    updated_at: new Date(Date.now() - 3600000 * 5).toISOString(),
+    owner_notes: 'Khách đổi từ size 40 lên 40.5',
+    messages: [
+      {
+        id: 'msg-3',
+        sender: 'user',
+        text: 'Alo shop, đôi Tiempo Legend 10 mình vừa nhận hôm qua đi bị kích ngón chân, shop hỗ trợ đổi lên size 40.5 giúp mình được không?',
+        timestamp: new Date(Date.now() - 3600000 * 5).toISOString(),
+      },
+      {
+        id: 'msg-4',
+        sender: 'ai',
+        text: 'Dạ chào anh Đạt! Cửa hàng có chính sách đổi size miễn phí 7 ngày tận nhà cho khách hàng ạ. Đôi giày giữ nguyên đế sạch chưa thi đấu là được đổi mới 100%. Em đã chuyển yêu cầu đổi lên size 40.5 tới Chủ Cửa Hàng, shipper sẽ mang size mới tới tận nơi đổi cho anh ạ!',
+        timestamp: new Date(Date.now() - 3600000 * 5 + 1000).toISOString(),
+      }
+    ]
   }
 ];
 
@@ -542,3 +611,59 @@ export async function saveUserProfile(profile: UserProfile): Promise<void> {
   }
   setLocalData(USERS_STORAGE_KEY, updatedUsers);
 }
+
+// ========================
+// AI CHAT & CUSTOMER INQUIRIES (ĐỒNG BỘ VỀ ACC CHỦ)
+// ========================
+export async function getChatInquiries(): Promise<ChatInquiry[]> {
+  const local = getLocalData<ChatInquiry[]>(CHAT_INQUIRIES_STORAGE_KEY, []);
+  if (local.length > 0) return local;
+  setLocalData(CHAT_INQUIRIES_STORAGE_KEY, INITIAL_CHAT_INQUIRIES);
+  return INITIAL_CHAT_INQUIRIES;
+}
+
+export async function saveChatInquiry(inquiry: ChatInquiry): Promise<void> {
+  const all = await getChatInquiries();
+  const index = all.findIndex((i) => i.id === inquiry.id || (i.session_id && i.session_id === inquiry.session_id));
+  let updated: ChatInquiry[];
+  if (index >= 0) {
+    updated = [...all];
+    updated[index] = {
+      ...updated[index],
+      ...inquiry,
+      updated_at: new Date().toISOString(),
+    };
+  } else {
+    updated = [inquiry, ...all];
+  }
+  setLocalData(CHAT_INQUIRIES_STORAGE_KEY, updated);
+}
+
+export async function updateInquiryStatus(
+  inquiryId: string,
+  status: 'pending' | 'resolved' | 'owner_replied',
+  ownerNotes?: string
+): Promise<boolean> {
+  const all = await getChatInquiries();
+  const index = all.findIndex((i) => i.id === inquiryId);
+  if (index === -1) return false;
+
+  const updated = [...all];
+  updated[index] = {
+    ...updated[index],
+    status,
+    owner_notes: ownerNotes !== undefined ? ownerNotes : updated[index].owner_notes,
+    updated_at: new Date().toISOString(),
+  };
+
+  setLocalData(CHAT_INQUIRIES_STORAGE_KEY, updated);
+  return true;
+}
+
+export async function deleteChatInquiry(inquiryId: string): Promise<boolean> {
+  const all = await getChatInquiries();
+  const filtered = all.filter((i) => i.id !== inquiryId);
+  setLocalData(CHAT_INQUIRIES_STORAGE_KEY, filtered);
+  return true;
+}
+

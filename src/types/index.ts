@@ -128,3 +128,28 @@ export interface UserProfile {
   role: 'customer' | 'admin';
   created_at?: string;
 }
+
+export interface ChatMessage {
+  id: string;
+  sender: 'user' | 'ai' | 'owner';
+  text: string;
+  timestamp: string;
+  quick_actions?: { label: string; action: string }[];
+}
+
+export interface ChatInquiry {
+  id: string;
+  session_id: string;
+  customer_name?: string;
+  customer_phone?: string;
+  customer_email?: string;
+  topic: 'size_consulting' | 'order_problem' | 'product_inquiry' | 'exchange_return' | 'general';
+  topic_label: string;
+  last_message: string;
+  messages: ChatMessage[];
+  status: 'pending' | 'resolved' | 'owner_replied';
+  created_at: string;
+  updated_at: string;
+  owner_notes?: string;
+}
+

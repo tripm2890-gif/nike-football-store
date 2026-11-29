@@ -103,6 +103,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const val = localStorage.getItem(LOCAL_CREDENTIALS_KEY);
       return val ? JSON.parse(val) : {
+        'chushop@nikefootball.vn': 'admin123456',
         'admin@nikefootball.vn': 'admin123456',
         'khachhang@gmail.com': '123456',
       };
@@ -167,15 +168,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let currentProfile = customers.find((c) => c.email.toLowerCase() === cleanEmail);
 
     if (!currentProfile) {
-      const isAdminEmail = cleanEmail.includes('admin');
+      const isAdminEmail =
+        cleanEmail.includes('admin') ||
+        cleanEmail.includes('chu') ||
+        cleanEmail === 'chushop@nikefootball.vn' ||
+        cleanEmail === 'admin@nikefootball.vn';
       currentProfile = {
-        id: 'usr-' + Date.now().toString(36),
+        id: cleanEmail === 'chushop@nikefootball.vn' ? 'owner-01' : 'usr-' + Date.now().toString(36),
         email: cleanEmail,
-        full_name: cleanEmail.split('@')[0],
+        full_name: cleanEmail === 'chushop@nikefootball.vn' ? 'Chủ Cửa Hàng (Admin)' : cleanEmail.split('@')[0],
         role: isAdminEmail ? 'admin' : 'customer',
         created_at: new Date().toISOString(),
       };
       await saveUserProfile(currentProfile);
+    } else if (cleanEmail === 'chushop@nikefootball.vn' || cleanEmail.includes('admin')) {
+      // Ensure owner/admin role
+      currentProfile.role = 'admin';
     }
 
     saveLocalSession(currentProfile);

@@ -5,6 +5,7 @@ import { CartProvider } from '@/context/CartContext';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CartDrawer } from '@/components/CartDrawer';
+import { AiCustomerChat } from '@/components/AiCustomerChat';
 
 export const metadata: Metadata = {
   title: 'NIKE FOOTBALL STORE | Cửa Hàng Giày Bóng Đá Nike Chính Hãng',
@@ -32,6 +33,7 @@ export default function RootLayout({
               {children}
             </main>
             <Footer />
+            <AiCustomerChat />
           </CartProvider>
         </AuthProvider>
       </body>
