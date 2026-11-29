@@ -62,8 +62,8 @@ function SignUpContent() {
           </h1>
           <p className="text-xs text-gray-500">
             {redirectUrl === '/checkout'
-              ? 'Tạo tài khoản để hoàn tất đặt giày và nhận mã theo dõi 7 bước'
-              : 'Trở thành thành viên Nike để nhận ưu đãi và mua sắm dễ dàng'}
+              ? 'Tạo tài khoản bằng Số điện thoại hoặc Email để thanh toán'
+              : 'Tạo tài khoản bằng Số điện thoại hoặc Email để trải nghiệm Nike Football'}
           </p>
         </div>
 
@@ -103,14 +103,14 @@ function SignUpContent() {
 
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase">
-              Email
+              Tài Khoản (Số Điện Thoại Hoặc Email)
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                type="email"
+                type="text"
                 required
-                placeholder="email@example.com"
+                placeholder="0901849636 hoặc email@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-10 pr-4 text-xs text-gray-900 focus:outline-none focus:border-pink-500"

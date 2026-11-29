@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
             Quên Mật Khẩu
           </h1>
           <p className="text-xs text-gray-500">
-            Nhập email tài khoản của bạn để nhận liên kết khôi phục mật khẩu
+            Nhập Số điện thoại hoặc Email tài khoản của bạn để khôi phục mật khẩu
           </p>
         </div>
 
@@ -60,13 +60,13 @@ export default function ForgotPasswordPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wider">
-              Địa Chỉ Email Đã Đăng Ký
+              Số Điện Thoại Hoặc Email
             </label>
             <div className="relative">
               <input
-                type="email"
+                type="text"
                 required
-                placeholder="tenban@gmail.com"
+                placeholder="0901849636 hoặc email@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-9 pr-3 text-xs text-gray-900 focus:outline-none focus:border-pink-500"

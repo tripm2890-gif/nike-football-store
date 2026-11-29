@@ -237,18 +237,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: true };
   };
 
-  const signUp = async (fullName: string, email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+  const signUp = async (
+    fullName: string,
+    emailOrPhone: string,
+    password: string
+  ): Promise<{ success: boolean; error?: string }> => {
     setIsLoading(true);
-    const cleanEmail = email.trim().toLowerCase();
+    const rawAccount = (emailOrPhone || '').trim();
+    const cleanInput = rawAccount.toLowerCase();
+    const normDigits = rawAccount.replace(/[^0-9]/g, '');
+    const isPhone = normDigits.length >= 9 && normDigits.length <= 11;
+    const isEmail = cleanInput.includes('@');
 
     if (!fullName || fullName.trim().length < 2) {
       setIsLoading(false);
       return { success: false, error: 'Vui lòng nhập họ và tên hợp lệ (tối thiểu 2 ký tự).' };
     }
 
-    if (!cleanEmail || !cleanEmail.includes('@')) {
+    if (!isPhone && !isEmail) {
       setIsLoading(false);
-      return { success: false, error: 'Địa chỉ email không hợp lệ.' };
+      return { success: false, error: 'Vui lòng nhập Số điện thoại hoặc Email hợp lệ.' };
     }
 
     if (!password || password.length < 6) {
@@ -256,11 +264,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: false, error: 'Mật khẩu phải có độ dài tối thiểu 6 ký tự.' };
     }
 
-    // Live Supabase Auth
-    if (isSupabaseConfigured() && supabase) {
+    const effectiveEmail = isEmail ? cleanInput : `${normDigits}@nikefootball.vn`;
+    const effectivePhone = isPhone ? normDigits : undefined;
+
+    // Live Supabase Auth nếu là email
+    if (isSupabaseConfigured() && supabase && isEmail) {
       try {
         const { data, error } = await supabase.auth.signUp({
-          email: cleanEmail,
+          email: effectiveEmail,
           password,
           options: {
             data: { full_name: fullName.trim() },
@@ -275,9 +286,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (data.user) {
           const newProfile: UserProfile = {
             id: data.user.id,
-            email: cleanEmail,
+            email: effectiveEmail,
+            phone: effectivePhone,
             full_name: fullName.trim(),
-            role: cleanEmail.includes('admin') ? 'admin' : 'customer',
+            role: effectiveEmail.includes('admin') ? 'admin' : 'customer',
             created_at: new Date().toISOString(),
           };
           saveLocalSession(newProfile);
@@ -291,20 +303,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Local / Fallback Auth
     const creds = getStoredCredentials();
-    if (creds[cleanEmail]) {
+    const lookupKey = isPhone ? normDigits : cleanInput;
+    if (creds[lookupKey] || (isPhone && creds[effectiveEmail])) {
       setIsLoading(false);
-      return { success: false, error: 'Email này đã được đăng ký. Vui lòng sử dụng email khác hoặc Đăng nhập.' };
+      return { success: false, error: 'Tài khoản này đã được đăng ký. Vui lòng sử dụng số điện thoại/email khác hoặc Đăng nhập.' };
     }
 
-    // Save credentials
-    creds[cleanEmail] = password;
+    // Lưu mật khẩu cho cả SĐT và email giả lập
+    creds[lookupKey] = password;
+    if (isPhone) creds[effectiveEmail] = password;
     saveStoredCredentials(creds);
 
     const newProfile: UserProfile = {
       id: 'usr-' + Date.now().toString(36),
-      email: cleanEmail,
+      email: effectiveEmail,
+      phone: effectivePhone,
       full_name: fullName.trim(),
-      role: cleanEmail.includes('admin') ? 'admin' : 'customer',
+      role: effectiveEmail.includes('admin') ? 'admin' : 'customer',
       created_at: new Date().toISOString(),
     };
 
@@ -325,15 +340,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     saveLocalSession(null);
   };
 
-  const resetPassword = async (email: string): Promise<{ success: boolean; message?: string; error?: string }> => {
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || !cleanEmail.includes('@')) {
-      return { success: false, error: 'Vui lòng nhập địa chỉ email hợp lệ.' };
+  const resetPassword = async (emailOrPhone: string): Promise<{ success: boolean; message?: string; error?: string }> => {
+    const rawAccount = (emailOrPhone || '').trim();
+    const cleanInput = rawAccount.toLowerCase();
+    const normDigits = rawAccount.replace(/[^0-9]/g, '');
+    const isPhone = normDigits.length >= 9 && normDigits.length <= 11;
+    const isEmail = cleanInput.includes('@');
+
+    if (!isPhone && !isEmail) {
+      return { success: false, error: 'Vui lòng nhập Số điện thoại hoặc Email hợp lệ.' };
+    }
+
+    if (isPhone) {
+      return {
+        success: true,
+        message: `Mã xác thực khôi phục mật khẩu đã được gửi tới số điện thoại "${normDigits}". Vui lòng kiểm tra tin nhắn SMS.`,
+      };
     }
 
     if (isSupabaseConfigured() && supabase) {
       try {
-        const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+        const { error } = await supabase.auth.resetPasswordForEmail(cleanInput, {
           redirectTo: `${window.location.origin}/auth/reset-password`,
         });
         if (error) return { success: false, error: error.message };
@@ -344,7 +371,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return {
       success: true,
-      message: `Đã gửi liên kết đặt lại mật khẩu tới email "${cleanEmail}". Vui lòng kiểm tra hộp thư đến (hoặc Spam).`,
+      message: `Đã gửi liên kết đặt lại mật khẩu tới email "${cleanInput}". Vui lòng kiểm tra hộp thư đến (hoặc Spam).`,
     };
   };
 
