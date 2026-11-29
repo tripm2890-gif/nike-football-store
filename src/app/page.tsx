@@ -121,7 +121,7 @@ export default async function HomePage() {
                     <div className="flex items-center justify-between gap-3">
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-lg">⚡</span>
+                          <Zap className="w-4 h-4 text-rose-600 shrink-0" />
                           <span className="text-xs sm:text-sm font-black text-gray-950 uppercase tracking-tight group-hover:text-rose-600 transition">
                             Nike Mercurial (CR7)
                           </span>
@@ -147,7 +147,7 @@ export default async function HomePage() {
                     <div className="flex items-center justify-between gap-3">
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-lg">🪄</span>
+                          <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
                           <span className="text-xs sm:text-sm font-black text-gray-950 uppercase tracking-tight group-hover:text-amber-700 transition">
                             Nike Phantom (Neymar Jr)
                           </span>
